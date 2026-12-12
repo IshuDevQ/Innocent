@@ -188,7 +188,7 @@ dialog ul{padding-left:20px}
   <ul>
     <li>You start with line 1. Type what the thing is and press enter.</li>
     <li>You start on 100 points. Each new line costs 25: solve on line 1 for 100, line 2 for 75, line 3 for 50, line 4 for 25.</li>
-    <li>Every wrong answer opens the next line. Line 3 gives you the first letter, and line 4 gives the game away.</li>
+    <li>Every wrong answer opens the next line. Line 3 gives you the first letter. Line 4 gives the game away and shows how long the word is.</li>
     <li>Miss on line 4 and the game ends with 0. Win or lose, the answer is shown at the end.</li>
     <li>A close answer gets a nudge and costs nothing.</li>
   </ul>
@@ -345,13 +345,14 @@ const st=n=>S.days[n]||(S.days[n]={stage:0,log:[],done:false,score:0});
 function streakHTML(n){return '<b class="sn">'+n+'</b> '+(n===1?'day':'days')+' innocent'}
 const L4=v=>'What were you thinking? '+(v.obv||'');
 const LET=v=>'Starts with '+v.hint.en[0].toUpperCase();
+const PAT=v=>{const w=v.hint.en;return w[0].toUpperCase()+'\u00a0'+Array(w.length-1).fill('_').join('\u00a0')};
 function render(){
   const rv=returning&&cur===todayNo&&st(cur).done;$('ret').hidden=!rv;$('arch').hidden=rv;
   if(rv){$('play').hidden=true;$('end').hidden=true;$('ret').innerHTML=retHTML(st(cur));$('endBody').innerHTML=endHTML(verseFor(cur),st(cur));$('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' \u00b7 #'+cur;$('streak').innerHTML=streakHTML(streakN());return}
   const v=verseFor(cur),s=st(cur);
   $('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · #'+cur+(cur===todayNo?'':' (replay)');$('streak').innerHTML=streakHTML(streakN());
   const shown=s.done?4:s.stage+1,used=s.done&&s.score?(100-s.score)/25+1:4,txt=[...v.en,L4(v)];
-  $('verse').innerHTML=txt.map((t,i)=>i<shown?'<li class="box'+(i===3?' last':'')+(i>=used?' unused" style="animation-delay:'+((i-used)*.35+.2)+'s':'')+'"><span class="n">'+(i+1)+'</span><span class="v">'+esc(t)+(i===2?'<span class="lh">'+LET(v)+'</span>':'')+'</span></li>':'<li class="box hid"><span class="n">'+(i+1)+'</span><span class="v"></span></li>').join('')+(s.done?'<li class=\"box ans\"><span class=\"n\">\u2713</span><span class=\"v\">Answer: '+esc(v.ans.en)+'</span></li>':'');
+  $('verse').innerHTML=txt.map((t,i)=>i<shown?'<li class="box'+(i===3?' last':'')+(i>=used?' unused" style="animation-delay:'+((i-used)*.35+.2)+'s':'')+'"><span class="n">'+(i+1)+'</span><span class="v">'+esc(t)+(i===2?'<span class="lh">'+LET(v)+'</span>':i===3?'<span class="lh">'+PAT(v)+'</span>':'')+'</span></li>':'<li class="box hid"><span class="n">'+(i+1)+'</span><span class="v"></span></li>').join('')+(s.done?'<li class=\"box ans\"><span class=\"n\">\u2713</span><span class=\"v\">Answer: '+esc(v.ans.en)+'</span></li>':'');
   $('hint').hidden=true;
   $('ptsl').textContent=s.done?'':PTS[s.stage]+' points if you get it now';
   $('bSkip').textContent=s.stage<3?'Show next line (−25)':'Give up';
