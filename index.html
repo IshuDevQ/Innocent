@@ -337,18 +337,18 @@ function render(){
 }
 function grid(s){const g=s.log.filter(x=>x.r!=='near');const used=g.map(x=>x.r==='right'?'💋':'👀');while(used.length<4)used.push('⬜');if(!s.score)used.push('❌');return used.join('')}
 let returning=false;
-function verdictOf(s){const used=s.score?(100-s.score)/25+1:4;const V=[['Totally innocent','\ud83d\ude07'],['Mostly innocent','\ud83d\ude07'],['Bit suspicious','\ud83d\ude0f'],['Dirty mind','\ud83d\ude08']];
-  return s.score?{t:V[used-1][0],e:V[used-1][1],l:'line '+used}:{t:'Guilty',e:'\ud83d\udd25',l:'didn\u2019t get it'}}
+function verdictOf(s){const used=s.score?(100-s.score)/25+1:4;const V=['Innocent','Mostly innocent','Questionable','Filthy'];
+  return s.score?{t:V[used-1],l:'line '+used}:{t:'Guilty',l:'didn\u2019t get it'}}
 function retHTML(s){const v=verdictOf(s),boxes='\ud83d\udfe5'.repeat(s.score/25)+'\u2b1c'.repeat(4-s.score/25);
   return '<div class="rh">'+(s.score?'Great job today!':'Better luck tomorrow!')+'</div>'
-   +'<div class="rv">'+v.t+' '+v.e+'</div><div class="rl">'+(s.score?'Solved on '+v.l:'You didn\u2019t get it today')+' \u00b7 '+s.score+'/100</div>'
+   +'<div class="rv">'+v.t+'</div><div class="rl">'+(s.score?'Solved on '+v.l:'You didn\u2019t get it today')+' \u00b7 '+s.score+'/100</div>'
    +'<div class="rb" aria-hidden="true">'+boxes+'</div>'
    +'<div class="rs">See you tomorrow \ud83d\ude09</div><div class="next" id="next"></div>'
    +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSee">See today\u2019s riddle</button></div>'
    +'<div class="copied" id="copied" aria-live="polite"></div><textarea id="shareBox" rows="4" readonly hidden></textarea>'}
 function shareText(s){const used=s.score?(100-s.score)/25+1:4;
-  const V=[['Totally innocent','😇'],['Mostly innocent','😇'],['Bit suspicious','😏'],['Dirty mind','😈']];
-  const verdict=s.score?V[used-1][0]+' '+V[used-1][1]+' (line '+used+')':'Guilty 🔥 (didn’t get it)';
+  const V=['Innocent','Mostly innocent','Questionable','Filthy'];
+  const verdict=s.score?V[used-1]+' (line '+used+')':'Guilty (didn’t get it)';
   const boxes='🟥'.repeat(s.score/25)+'⬜'.repeat(4-s.score/25);
   return 'INNOCENT! #'+cur+'\nVerdict: '+verdict+'\n'+boxes+' '+s.score+'/100\nhttps://ishudevq.github.io/Innocent/'}
 function endHTML(v,s){
