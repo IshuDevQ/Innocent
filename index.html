@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Innocent</title>
+<meta name="claude:search" content="Innocent is a minimal daily guessing game, in English, built on an old Hindi riddle form that sounds like it describes a lover but is really about an everyday object. Players read the verse one line at a time, guess the object early for more points, and share a spoiler-free result. Plain, quiet layout with a logo of two Madhubani-style eyes, each line in its own box, red accents and a faint Morse code band spelling INNOCENT across the middle of the screen, in ten colour themes. Similar to Wordle and other daily word puzzles.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 52%27%3E%3Cellipse cx=%2732%27 cy=%2728%27 rx=%2723%27 ry=%2715%27 fill=%27%23f8ebdd%27/%3E%3Cellipse cx=%2788%27 cy=%2728%27 rx=%2723%27 ry=%2715%27 fill=%27%23f8ebdd%27/%3E%3Ccircle cx=%2740%27 cy=%2733%27 r=%278%27 fill=%27%2324102b%27/%3E%3Ccircle cx=%2796%27 cy=%2733%27 r=%278%27 fill=%27%2324102b%27/%3E%3Cpath d=%27M6 0H114V19L60 26L6 19Z%27 fill=%27%2324102b%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=Mukta:wght@400;600;700&family=Rozha+One&family=Yatra+One&family=Kalam:wght@400;700&family=Amita:wght@400;700&family=Playfair+Display:ital,wght@0,500;1,500&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+  --bg:#24102b;--bg2:#33173d;--ink:#f8ebdd;--mute:#bfa8ba;--faint:#4f2b59;
+  --gold:#f5b53f;--rose:#f2708f;--line:#6a3a73;--wrong:#9a4262;--btnink:#24102b;--eye:#f8ebdd;--pupil:#24102b}
+*{box-sizing:border-box;min-width:0}
+:root{--tf:"Tiro Devanagari Hindi",serif;--vf:"Tiro Devanagari Hindi",serif;--vi:italic}
+.fw{display:flex;flex-direction:column;align-items:flex-start;gap:0;border:1px solid var(--line);border-radius:10px;background:transparent;padding:8px 12px;color:var(--mute);min-height:44px;text-align:left}
+.fw b{font-weight:400;font-size:22px;line-height:1.2;color:var(--ink)}
+.fw span{font-size:15px}
+.fw small{font-size:13px;margin-top:2px}
+.fw[aria-pressed=true]{border-color:var(--ink)}
+.opts.fo{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.morse{position:fixed;left:0;right:0;top:33.333%;width:100%;height:33.334%;z-index:-1;fill:#d62828;opacity:.9;pointer-events:none}
+.page{position:relative;min-height:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;padding:16px max(20px,env(safe-area-inset-left,0px)) 16px}
+.top{display:flex;align-items:center;gap:10px}
+.streak{background:none;border:0;padding:0;min-height:44px;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:#d62828;text-decoration-thickness:2px;text-underline-offset:6px;margin-right:auto}
+.ic{width:44px;height:44px;border-radius:50%;border:2px solid #d62828;color:#111;background:transparent;display:grid;place-items:center;font:700 19px/1 Mukta,system-ui,sans-serif}
+.close{color:#111}
+#lf{display:grid;gap:10px;margin-top:6px}
+#lf input{height:50px}
+#lf button{min-height:48px;border-radius:4px;border:0;background:#d62828;color:#fff;font-weight:600}
+.lnote{font-size:14px;color:var(--mute);min-height:20px}
+.savestreak{margin-top:12px;font-size:15px}
+.savestreak button{background:none;border:0;color:#d62828;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0}
+.logo svg{display:block;width:100%;overflow:visible}
+.logo{display:block;width:clamp(170px,46vw,230px);margin:clamp(4px,2vh,16px) auto 0}
+.pup{animation:look 6s ease-in-out infinite}
+@keyframes look{0%,35%{transform:translateX(0)}45%,75%{transform:translateX(-14px)}85%,100%{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.pup{animation:none}}
+h1{color:#111;font:400 clamp(30px,7vw,44px)/1.1 var(--tf);letter-spacing:.06em;margin:10px 0 0;text-align:center}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:clamp(28px,8vh,72px) 0 24px}
+ol.verse{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.box{display:flex;gap:14px;align-items:baseline;border:1.5px solid var(--ink);border-left:5px solid #d62828;border-radius:8px;padding:14px 16px;background:var(--bg);min-height:58px}
+.box .n{font-size:13px;color:#d62828;font-weight:600;flex:none;width:1em}
+.box .v{font-size:clamp(18px,4.4vw,21px);line-height:1.4}
+.box.hid{border-style:dashed;border-color:var(--line);border-left:5px solid #f3b4b4}
+.box.hid .v{border:0;height:auto;width:auto}
+.box.last .v{color:var(--rose)}
+.box.ans{border-color:#d62828;background:#d62828;color:#fff}
+.box.ans .n{color:#fff}
+.v{font:var(--vi) 400 clamp(19px,4.6vw,24px)/1.4 var(--vf)}
+.v.dev{font-style:normal}
+.g{font-size:14px;color:var(--mute);margin-top:1px}
+.hid .v{height:1.35em;border-bottom:1.5px solid var(--line);width:80%}
+.hid .g{display:none}
+.refr .v{color:var(--rose)}
+.blank{display:inline-block;min-width:4.5em;border-bottom:1.5px solid var(--gold);color:var(--gold);font-style:normal}
+.hint{margin-top:14px;font-size:15px;color:var(--gold)}
+form{margin-top:clamp(32px,7vh,56px)}
+input{width:100%;font-size:18px;height:56px;padding:0 16px;border:1.5px solid var(--ink);border-radius:4px;background:var(--bg)}
+input::placeholder{color:var(--mute)}
+input:focus{outline:none;border-color:#d62828}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:6px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0;font-size:14px}
+.msg{min-height:24px;margin-top:6px;color:var(--rose);font-weight:600;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px;font-size:14px;color:var(--mute)}
+.chip.x{text-decoration:line-through}
+.chip.n{color:var(--gold)}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none!important}}
+.end .grid{font-size:26px}
+.pop{margin:0;text-align:center}
+.pop .lab{font-size:15px;color:var(--mute);margin-top:6px}
+.pop h2{color:#d62828;margin:2px 0 8px}
+.pop h2 span{font-size:.6em;color:var(--mute)}
+.pop .grid{font-size:32px;letter-spacing:6px;margin:10px 0}
+.pop .cta{justify-content:center}
+.pop .note{text-align:left}
+.copied{min-height:22px;margin-top:8px;color:#d62828;font-weight:600;font-size:15px}
+#dEnd{width:min(440px,calc(100% - 24px));border:2px solid #d62828}
+.end{margin-top:clamp(28px,6vh,48px)}
+.end h2{font:400 clamp(26px,6vw,34px)/1.15 var(--tf);margin:0 0 4px;color:var(--gold)}
+.end .sc{font-weight:600}
+.note{color:var(--mute);margin:12px 0;font-size:16px}
+.grid{font-size:22px;letter-spacing:4px;margin:4px 0}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cta button{min-height:48px;padding:0 22px;border-radius:4px;border:1.5px solid var(--ink);background:transparent;font-weight:600}
+.cta button.pri{background:#d62828;color:#fff;border-color:#d62828}
+.next{color:var(--mute);margin-top:12px;font-size:15px}
+textarea{width:100%;font:15px/1.4 Mukta,sans-serif;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px;margin-top:10px}
+.date{font-size:14px;color:var(--mute)}
+dialog{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;max-width:min(500px,calc(100% - 24px));padding:22px}
+dialog::backdrop{background:#0005}
+dialog h3{font:400 26px/1.15 var(--tf);letter-spacing:.04em;margin:0 0 10px}
+dialog h4{font-size:15px;margin:18px 0 8px;color:var(--mute);font-weight:600}
+dialog ul{padding-left:20px}
+.close{float:right;border:0;font-style:normal}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.seg button{border:0;background:none;min-height:40px;padding:0 14px;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--line);color:var(--ink)}
+.sw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;background:transparent;min-height:44px;padding:4px 14px 4px 6px;color:var(--mute);font-size:14px}
+.sw[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.sw i{display:flex;border-radius:99px;overflow:hidden;border:1px solid #0003}
+.sw i b{width:12px;height:24px;display:block}
+.ew{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;background:transparent;padding:8px 6px 6px;color:var(--mute);font-size:13px;min-height:44px}
+.ew svg{width:96px;display:block;overflow:visible}
+.ew[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.ew .pup{animation:none}
+.opts.ey{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.dist{display:grid;gap:6px;margin-top:12px}
+.dr{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.db{background:var(--line);border-radius:3px;padding:1px 8px;text-align:right;font-weight:700;min-width:26px}
+.db.me{background:var(--gold);color:var(--btnink)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.stats b{display:block;font:600 28px/1.1 Mukta,sans-serif}
+.stats span{font-size:13px;color:var(--mute)}
+.past{display:grid;gap:6px;margin-top:10px}
+.past button{display:flex;justify-content:space-between;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:4px;background:transparent;padding:6px 12px;text-align:left}
+.pips{display:none}
+</style>
+</head>
+<body>
+<svg class="morse" aria-hidden="true"><defs><pattern id="mz" width="311" height="56" patternUnits="userSpaceOnUse"><g><circle cx="2" cy="6" r="2"/><circle cx="11" cy="6" r="2"/><rect x="27" y="4" width="12" height="4" rx="2"/><circle cx="46" cy="6" r="2"/><rect x="62" y="4" width="12" height="4" rx="2"/><circle cx="81" cy="6" r="2"/><rect x="97" y="4" width="12" height="4" rx="2"/><rect x="114" y="4" width="12" height="4" rx="2"/><rect x="131" y="4" width="12" height="4" rx="2"/><rect x="157" y="4" width="12" height="4" rx="2"/><circle cx="176" cy="6" r="2"/><rect x="183" y="4" width="12" height="4" rx="2"/><circle cx="202" cy="6" r="2"/><circle cx="220" cy="6" r="2"/><rect x="236" y="4" width="12" height="4" rx="2"/><circle cx="255" cy="6" r="2"/><rect x="271" y="4" width="12" height="4" rx="2"/></g><g transform="translate(155 28)"><circle cx="2" cy="6" r="2"/><circle cx="11" cy="6" r="2"/><rect x="27" y="4" width="12" height="4" rx="2"/><circle cx="46" cy="6" r="2"/><rect x="62" y="4" width="12" height="4" rx="2"/><circle cx="81" cy="6" r="2"/><rect x="97" y="4" width="12" height="4" rx="2"/><rect x="114" y="4" width="12" height="4" rx="2"/><rect x="131" y="4" width="12" height="4" rx="2"/><rect x="157" y="4" width="12" height="4" rx="2"/><circle cx="176" cy="6" r="2"/><rect x="183" y="4" width="12" height="4" rx="2"/><circle cx="202" cy="6" r="2"/><circle cx="220" cy="6" r="2"/><rect x="236" y="4" width="12" height="4" rx="2"/><circle cx="255" cy="6" r="2"/><rect x="271" y="4" width="12" height="4" rx="2"/></g><g transform="translate(-156 28)"><circle cx="2" cy="6" r="2"/><circle cx="11" cy="6" r="2"/><rect x="27" y="4" width="12" height="4" rx="2"/><circle cx="46" cy="6" r="2"/><rect x="62" y="4" width="12" height="4" rx="2"/><circle cx="81" cy="6" r="2"/><rect x="97" y="4" width="12" height="4" rx="2"/><rect x="114" y="4" width="12" height="4" rx="2"/><rect x="131" y="4" width="12" height="4" rx="2"/><rect x="157" y="4" width="12" height="4" rx="2"/><circle cx="176" cy="6" r="2"/><rect x="183" y="4" width="12" height="4" rx="2"/><circle cx="202" cy="6" r="2"/><circle cx="220" cy="6" r="2"/><rect x="236" y="4" width="12" height="4" rx="2"/><circle cx="255" cy="6" r="2"/><rect x="271" y="4" width="12" height="4" rx="2"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#mz)"/></svg>
+<div class="page">
+  <div class="top">
+    <button class="streak" id="bStats" aria-label="Your streak and stats">Streak <span id="streak">0</span></button>
+    <button class="ic" id="bLogin" aria-label="Log in to save your streak" title="Log in to save your streak">I</button>
+    <button class="ic" id="bHelp" aria-label="Rules" title="Rules">?</button>
+  </div>
+  <div class="logo" id="logo" role="img" aria-label="Innocent logo: two suspicious eyes"></div>
+  <h1>INNOCENT!</h1>
+  <main>
+    <section id="arch" aria-live="polite">
+      <ol class="verse" id="verse"></ol>
+      <div class="hint" id="hint" hidden></div>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+    </section>
+    <div id="play">
+      <form id="f" autocomplete="off">
+        <input id="g" name="g" placeholder="Enter answer" aria-label="Enter answer" enterkeyhint="go">
+      </form>
+      <div class="row"><span id="ptsl"></span><button type="button" class="lnk" id="bSkip">Show next line</button></div>
+      <div class="msg" id="msg"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="end" id="end" hidden></div>
+  </main>
+  <div class="date" id="sub"></div>
+</div>
+
+<dialog id="dHelp">
+  <button class="ic close" data-close aria-label="Close">×</button>
+  <h3>Rules</h3>
+  <p>Each day brings one riddle in four lines. It sounds like a woman describing her lover. It is really about an everyday thing.</p>
+  <ul>
+    <li>You start with line 1. Type what the thing is and press enter.</li>
+    <li>You start on 100 points. Each new line costs 25: solve on line 1 for 100, line 2 for 75, line 3 for 50, line 4 for 25.</li>
+    <li>Every wrong answer opens the next line. Line 4 gives you the first letter.</li>
+    <li>Miss on line 4 and the game ends with 0. Win or lose, the answer is shown at the end.</li>
+    <li>A close answer gets a nudge and costs nothing.</li>
+  </ul>
+  <p>New puzzle at midnight. Same puzzle for everyone.</p>
+  <div hidden><div id="eyes"></div><div id="fonts"></div><div id="themes"></div><button id="bPast"></button><button id="bReset"></button></div>
+  <div class="cta"><button class="pri" data-close>Let’s play</button></div>
+</dialog>
+<dialog id="dEnd" aria-label="Your result">
+  <button class="ic close" data-close aria-label="Close">×</button>
+  <div id="endBody" class="end pop"></div>
+</dialog>
+<dialog id="dLogin">
+  <button class="ic close" data-close aria-label="Close">×</button>
+  <h3>Log in to save your streak</h3>
+  <p>Log in so your streak and scores follow you to any device, and never reset if you clear your browser.</p>
+  <form id="lf" autocomplete="on">
+    <input id="lemail" type="email" placeholder="Your email" aria-label="Your email" required>
+    <button id="lgo">Send me a login link</button>
+  </form>
+  <p class="lnote" id="lnote">Your streak is saved on this device until you log in.</p>
+</dialog>
+<dialog id="dStats">
+  <button class="ic close" data-close aria-label="Close">×</button>
+  <h3>Your stats</h3>
+  <div id="statsBody"></div>
+</dialog>
+<dialog id="dPast">
+  <button class="ic close" data-close aria-label="Close">×</button>
+  <h3>Verses</h3>
+  <p style="font-size:15px;color:var(--mute)">Test build: every verse is open so you can try them all.</p>
+  <div class="past" id="pastList"></div>
+</dialog>
+
+<script>
+{
+const V=[
+{id:'diya',spice:'Sweet',
+ rom:['saari rain more sang jaaga','bhor bhaye tab bichhudan laaga','wa ke bichhudat phaate hiya'],
+ dev:['सारी रैन मोरे संग जागा','भोर भए तब बिछुड़न लागा','वा के बिछुड़त फाटे हिया'],
+ en:['All night long he stayed awake with me','At daybreak he began to slip away','And as he left, my heart broke'],
+ ans:{rom:'diya',dev:'दिया',en:'an oil lamp'},hint:{hi:'diya',en:'lamp'},
+ ok:['diya','diyaa','deeya','dia','diva','deepak','dipak','deep','deepam','lamp','oil lamp','earthen lamp','clay lamp','lantern','दिया','दीया','दीपक','दीप'],
+ near:['candle','light','fire','flame','moon','chand','star','tara','wick','mombatti','bulb'],
+ note:'A diya keeps vigil all night and is put out at dawn. The breaking heart is the flame guttering out as morning comes.'},
+{id:'aam',spice:'Cheeky',
+ rom:['baras baras wo des mein aawe','munh se munh laga ras piyaawe','wa khaatir main kharchun daam'],
+ dev:['बरस-बरस वो देस में आवे','मुँह से मुँह लगा रस पियावे','वा ख़ातिर मैं ख़रचूँ दाम'],
+ en:['Once a year he comes back to this land','Mouth to mouth, he gives me his juice to drink','For him I spend my money'],
+ ans:{rom:'aam',dev:'आम',en:'a mango'},hint:{hi:'aam',en:'mango'},
+ ok:['aam','aum','mango','mangoes','mangos','आम','aam ras','aamras'],
+ near:['fruit','phal','ganna','sugarcane','litchi','lichi','jamun','coconut','nariyal','melon','tarbooz','watermelon','sharbat','lassi','juice'],
+ note:'Mangoes arrive once a year, in summer. The old way to eat a ripe one is to soften it and suck the juice straight from the top.'},
+{id:'juta',spice:'Cheeky',
+ rom:['nange paanv phiran nahin det','paanv se mitti lagan nahin det','paanv ka chuma let niputa'],
+ dev:['नंगे पाँव फिरन नहिं देत','पाँव से मिट्टी लगन नहिं देत','पाँव का चूमा लेत निपूता'],
+ en:["He won't let me walk barefoot","He won't let dust touch my feet","The rascal keeps kissing my feet"],
+ ans:{rom:'joota',dev:'जूता',en:'a shoe'},hint:{hi:'joota',en:'shoe'},
+ ok:['juta','joota','jootha','jutta','jooti','jutti','juti','joothi','mojari','mojri','shoe','shoes','footwear','slipper','slippers','sandal','sandals','chappal','chappals','boot','boots','juttis','जूता','जूती','जूते','चप्पल'],
+ near:['sock','socks','moza','anklet','payal','mehndi','carpet','rug','dari','alta'],
+ note:'A shoe keeps your feet off the dust and "kisses" them all day. Niputa, literally "the childless one", is an old fond insult, like calling someone a rascal.'},
+{id:'tara',spice:'Sweet',
+ rom:['raat samay wo mere aawe','bhor bhaye ghar se uth jaawe','ye achraj hai sabse nyaara'],
+ dev:['रात समय वो मेरे आवे','भोर भए घर से उठ जावे','ये अचरज है सबसे न्यारा'],
+ en:['He comes to me when night falls','At dawn he rises and leaves the house','Of all wonders, this one is strangest'],
+ ans:{rom:'taara',dev:'तारा',en:'a star'},hint:{hi:'taara',en:'star'},
+ ok:['tara','taara','taaraa','tare','taare','sitara','sitaara','star','stars','तारा','तारे','सितारा'],
+ near:['moon','chand','chaand','night','raat','sky','aasman','firefly','jugnu','dream','sapna','sleep','neend','darkness','andhera','owl'],
+ note:'Stars arrive at night and slip away at dawn, just like a secret lover. The verse even tells you it is a wonder, not a man.'},
+{id:'machchhar',spice:'Sweet',
+ rom:['jab more mandir mein aawe','sote mujh ko aan jagaawe','padhat phirat wo birah ke achchhar'],
+ dev:['जब मोरे मंदिर में आवै','सोते मुझको आन जगावे','पढ़त फिरत वो बिरह के अच्छर'],
+ en:['When he comes into my chamber','He wakes me from my sleep','He goes about singing songs of longing'],
+ ans:{rom:'machchhar',dev:'मच्छर',en:'a mosquito'},hint:{hi:'machchhar',en:'mosquito'},
+ ok:['machchhar','machhar','macchar','machar','machhhar','machchar','mosquito','mosquitoes','mosquitos','मच्छर'],
+ near:['fly','makkhi','makhi','bee','insect','keeda','bug','bedbug','khatmal','cricket','jhingur','owl','koel','cuckoo','bird','parrot','tota'],
+ note:'The mosquito sings in your ear all night. Birah is the ache of separation, the favourite theme of love songs, so the whine becomes a lament.'},
+{id:'lota',spice:'Sweet',
+ rom:['jab maangun tab jal bhar laawe','mere tan ki tapan bujhaawe','man ka bhaari tan ka chhota'],
+ dev:['जब माँगूँ तब जल भर लावै','मेरे तन की तपन बुझावे','मन का भारी तन का छोटा'],
+ en:['Whenever I ask, he brings me water','He cools the heat of my body','Heavy at heart, small of body'],
+ ans:{rom:'lota',dev:'लोटा',en:'a water pot'},hint:{hi:'lota',en:'pot'},
+ ok:['lota','lotaa','lotah','loTa','water pot','pot','jug','pitcher','water jug','vessel','water vessel','lota pot','kalash','kalasha','लोटा','कलश'],
+ near:['matka','ghada','ghara','surahi','glass','cup','bottle','bucket','balti','well','kuan','tap','nal','fan','pankha','water','pani','paani','river','rain','baarish','cloud','badal','ice','barf'],
+ note:'The lota is small but "heavy at heart" when it is full of water, and it is always there when you are hot and thirsty.'},
+{id:'bukhar',spice:'Spicy',
+ rom:['padi thi main achaanak chadh aayo','jab utaryo to paseeno aayo','sahm gayi nahin saki pukaar'],
+ dev:['पड़ी थी मैं अचानक चढ़ आयो','जब उतर्यो तो पसीनो आयो','सहम गई नहिं सकी पुकार'],
+ en:['I was lying down when suddenly he climbed on','When he came down, I broke into a sweat','I was so scared I could not call out'],
+ ans:{rom:'bukhaar',dev:'बुख़ार',en:'a fever'},hint:{hi:'bukhaar',en:'fever'},
+ ok:['bukhar','bukhaar','bukhār','bokhar','fever','high fever','temperature','malaria','taap','tap','jwar','jvar','बुख़ार','बुखार','ज्वर','ताप'],
+ near:['cold','flu','illness','sickness','disease','bimari','beemari','nightmare','sapna','dream','ghost','bhoot','dakini','chudail','monkey','bandar','cat','billi','thief','chor','sleep paralysis'],
+ note:'In Hindi a fever "climbs on" (chadhna) and "comes down" (utarna), and it often breaks in a sweat. Read innocently, nothing else happened.'},
+{id:'makkhi',spice:'Sweet',
+ rom:['ber ber sowat hi jagaawe','na jaagun to kaate khaawe','vyaakul hui main hakki-bakki'],
+ dev:['बेर बेर सोवत जगावे','ना जागूँ तो काटे खावे','व्याकुल हुई मैं हक्की-बक्की'],
+ en:['Again and again he wakes me as I sleep','If I don’t wake, he bites me','I’m left restless, flustered and dazed'],
+ ans:{rom:'makkhi',dev:'मक्खी',en:'a fly'},hint:{hi:'makkhi',en:'fly'},
+ ok:['makkhi','makhi','makkhee','makhee','makkhi','fly','flies','housefly','house fly','मक्खी'],
+ near:['mosquito','machchhar','machhar','macchar','bee','madhumakkhi','honeybee','insect','keeda','bug','bedbug','khatmal','ant','cheenti','chinti','flea','louse','jhoon'],
+ note:'A fly lands on a sleeper again and again, and some flies do bite.'},
+{id:'lehnga',spice:'Spicy',
+ rom:['utha donon taangan beech daala','naap-tol mein dekha-bhaala','mol-tol mein hai wo mahnga'],
+ dev:['उठा दोनों टाँगन बीच डाला','नाप-तोल में देखा-भाला','मोल-तोल में है वो महँगा'],
+ en:['I picked him up and put him between my legs','I sized him up and looked him over','When it came to the price, he cost me dear'],
+ ans:{rom:'lehnga',dev:'लहँगा',en:'a long skirt'},hint:{hi:'lehnga',en:'skirt'},
+ ok:['lehnga','lehenga','lahnga','lahanga','lahenga','lengha','lehnga choli','lehenga choli','ghagra','ghaghra','ghagra choli','skirt','long skirt','petticoat','लहँगा','लहंगा','घाघरा'],
+ near:['saree','sari','salwar','shalwar','pyjama','pajama','pants','trousers','jeans','dhoti','kurta','dupatta','chunri','dress','gown','frock','cloth','kapda','saddle','horse','ghoda','cycle','bicycle','swing','jhoola'],
+ note:'Every line is just a woman shopping for a lehnga: she steps into it, checks the size and pays too much.'},
+{id:'huqqa',spice:'Spicy',
+ rom:['nahaay dhoy sej meri aayo','le chuma munh munh hi lagaayo','itni baat mein thukkam-thukka'],
+ dev:['नहाय धोय सेज मेरी आयो','ले चूमा मुँह मुँह ही लगायो','इतनी बात में थुक्कम-थुक्का'],
+ en:['Bathed and washed, he came to my bed','He kissed me, mouth to mouth','And in all this, such spluttering'],
+ ans:{rom:'huqqa',dev:'हुक़्क़ा',en:'a hookah'},hint:{hi:'huqqa',en:'hookah'},
+ ok:['huqqa','hukka','hooka','hookah','huqqah','hukkah','huka','sheesha','shisha','hubble bubble','nargile','narghile','हुक्का','हुक़्क़ा'],
+ near:['pipe','chillum','chilam','beedi','bidi','cigarette','cigar','smoke','dhuan','tobacco','tambaku','paan','supari','glass','cup','flute','bansuri'],
+ note:'The hookah is washed and filled, then drawn on through its mouthpiece, gurgling all the while.'}
+];
+const START=new Date(2026,11,12);
+const PTS=[100,75,50,25];
+const WRONG=['Not him. Here’s another line.','Wrong lover. Read on.','Your heart says yes, the riddle says no.','Not quite.'];
+const NEAR=['Warm! Close but not quite. No points lost.','So close you can feel it. Try again, free.','Nearly. Think more particular. Free try.'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const dayNo=d=>Math.max(1,Math.round((d-START)/864e5)+1);
+const todayNo=dayNo(today());
+const verseFor=n=>V[(n-1)%V.length];
+
+/* answer matching */
+const norm=s=>{let t=String(s).normalize('NFKC').toLowerCase().replace(/़/g,'').replace(/ँ/g,'ं').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+  let p;do{p=t;t=t.replace(/^(na sakhi|no friend|no sakhi|ai sakhi|it is|it s|its|it was|a|an|the|ek|ye|yeh)\s+/,'')}while(t!==p);return t};
+const key=s=>norm(s).replace(/\s/g,'');
+const latin=s=>/^[a-z]+$/.test(s);
+const lev=(a,b)=>{const m=a.length,n=b.length;let r=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){let p=r[0];r[0]=i;for(let j=1;j<=n;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return r[n]};
+const tol=n=>n>=7?2:n>=4?1:0;
+const hits=(k,list,fuzzy)=>list.some(a=>{const ka=key(a);if(!ka)return false;if(k===ka)return true;
+  if(latin(k)&&latin(ka)){const s=k.replace(/(es|s)$/,'');if(s===ka||k+'s'===ka)return true;if(fuzzy&&lev(k,ka)<=tol(ka.length))return true}return false});
+const judge=(g,v)=>{const k=key(g);if(!k)return 'empty';
+  if(hits(k,v.ok,false))return 'right';if(hits(k,v.near,false))return 'near';
+  if(hits(k,v.ok,true))return 'right';if(hits(k,v.near,true))return 'near';return 'wrong'};
+
+/* state */
+let S={script:'rom',days:{}};
+const okS=x=>x&&typeof x==='object'&&x.days&&typeof x.days==='object'&&Object.values(x.days).every(v=>v&&Array.isArray(v.log)&&typeof v.stage==='number'&&v.stage>=0&&v.stage<=3);
+const load=d=>{try{const j=JSON.parse(localStorage.getItem('innocent:v3')||'null');if(okS(j))S=j}catch(e){}if(okS(d))S=d;try{localStorage.removeItem('innocent:v1');localStorage.removeItem('innocent:v2')}catch(e){}};
+const save=()=>{try{localStorage.setItem('innocent:v3',JSON.stringify(S))}catch(e){}};
+let cur=todayNo;
+const st=n=>S.days[n]||(S.days[n]={stage:0,log:[],done:false,score:0});
+
+const L4=v=>'Your lover, friend? No, friend, it’s a '+v.hint.en[0].toUpperCase()+' '+Array(v.hint.en.length-1).fill('_').join(' ')+' ('+v.hint.en.length+' letters)';
+function render(){
+  const v=verseFor(cur),s=st(cur);
+  $('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · #'+cur+(cur===todayNo?'':' (replay)');$('streak').textContent=streakN();
+  const shown=s.done?4:s.stage+1,txt=[...v.en,L4(v)];
+  $('verse').innerHTML=txt.map((t,i)=>i<shown?'<li class="box'+(i===3?' last':'')+'"><span class="n">'+(i+1)+'</span><span class="v">'+esc(t)+'</span></li>':'<li class="box hid"><span class="n">'+(i+1)+'</span><span class="v"></span></li>').join('')+(s.done?'<li class=\"box ans\"><span class=\"n\">\u2713</span><span class=\"v\">Answer: '+esc(v.ans.en)+' ('+esc(v.ans.rom)+')</span></li>':'');
+  $('hint').hidden=true;
+  $('ptsl').textContent=s.done?'':PTS[s.stage]+' points if you get it now';
+  $('bSkip').textContent=s.stage<3?'Show next line (−25)':'Give up';
+  $('chips').innerHTML=s.log.map(x=>'<span class="chip '+(x.r==='right'?'':x.r==='near'?'n':'x')+'">'+esc(x.g||'skipped')+'</span>').join('');
+  $('play').hidden=s.done;
+  const e=$('end');e.hidden=!s.done;if(s.done){e.innerHTML='<div class="cta"><button class="pri" id="bRes">See result and share</button></div>'+(cur===todayNo?'<div class="next" id="next"></div>':'');$('endBody').innerHTML=endHTML(v,s)}
+}
+function grid(s){const g=s.log.filter(x=>x.r!=='near');const used=g.map(x=>x.r==='right'?'💋':'👀');while(used.length<4)used.push('⬜');if(!s.score)used.push('❌');return used.join('')}
+function shareText(s){return 'INNOCENT! #'+cur+' · '+s.score+'/100\n'+grid(s)+'\nYour lover, friend? 😏'}
+function endHTML(v,s){
+  const win=s.score>0;
+  return '<div class="lab">'+(win?'You got it! The answer is':'The answer was')+'</div><h2>'+esc(v.ans.en)+' <span>('+esc(v.ans.rom)+')</span></h2>'
+   +'<div class="sc">'+s.score+' / 100</div>'
+   +'<div class="grid" aria-label="Your result">'+grid(s)+'</div>'
+   +'<div class="note">'+esc(v.note)+'</div>'
+   +'<div class="cta"><button class="pri" id="bShare">Share</button><button id="bSt">Stats</button></div><div class="copied" id="copied" aria-live="polite"></div>'
+   +'<textarea id="shareBox" rows="3" readonly hidden></textarea>'
+   +'<div class="savestreak">'+(streakN()?'Your streak: '+streakN()+' day'+(streakN()>1?'s':'')+'. ':'')+'<button id="bSave">Log in to save your streak</button></div>'+'<div class="next"><button class="lnk" id="bAgain">Play again (prototype only)</button></div>';
+}
+function finish(s,score){s.done=true;s.score=score;save();render();tick();setTimeout(()=>{try{$('dEnd').showModal()}catch(e){}},450)}
+function guess(g){
+  const v=verseFor(cur),s=st(cur);if(s.done)return;
+  const r=judge(g,v);if(r==='empty')return;
+  const m=$('msg');
+  if(r==='right'){s.log.push({g,r});finish(s,PTS[s.stage]);m.textContent='';return}
+  if(r==='near'){s.log.push({g,r});m.textContent=NEAR[s.log.length%NEAR.length];save();render();return}
+  s.log.push({g,r});advance(s,WRONG[s.stage%WRONG.length]);
+  const a=$('arch');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');
+}
+function advance(s,txt){
+  if(s.stage>=3){finish(s,0);$('msg').textContent='';return}
+  s.stage++;$('msg').textContent=txt;save();render();
+}
+function tick(){const n=$('next');if(!n)return;const t=today();t.setDate(t.getDate()+1);const ms=t-new Date();
+  if(ms<=0){location.reload();return}
+  const h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4);n.textContent='Next verse in '+h+'h '+mi+'m';}
+function streakN(){let k=0;for(let n=todayNo;n>=1;n--){const x=S.days[n];if(x&&x.done&&x.score>0)k++;else if(n===todayNo&&!(x&&x.done))continue;else break}return k}
+function stats(){
+  const done=Object.entries(S.days).filter(([n,x])=>x.done&&+n<=todayNo);
+  const played=done.length,wins=done.filter(([,x])=>x.score>0).length;
+  const total=done.reduce((a,[,x])=>a+x.score,0);
+  const streak=streakN();
+  const dist=[100,75,50,25,0].map(p=>done.filter(([,x])=>x.score===p).length);const mx=Math.max(1,...dist);
+  const me=st(cur).done?st(cur).score:-1;
+  $('statsBody').innerHTML='<div class="stats"><div><b>'+played+'</b><span>Played</span></div><div><b>'+(played?Math.round(wins/played*100):0)+'%</b><span>Solved</span></div><div><b>'+streak+'</b><span>Streak</span></div><div><b>'+(played?(total/played).toFixed(0):'0')+'</b><span>Avg score</span></div></div>'
+   +'<div class="dist">'+[100,75,50,25,0].map((p,i)=>'<div class="dr"><span>'+(p?p:'miss')+'</span><div><div class="db'+(p===me?' me':'')+'" style="width:'+Math.max(8,dist[i]/mx*100)+'%">'+dist[i]+'</div></div></div>').join('')+'</div>';
+  $('dStats').showModal();
+}
+function past(){
+  $('pastList').innerHTML=V.map((v,i)=>{const n=i+1,x=S.days[n];const tag=x&&x.done?(x.score?x.score+'/4':'X/4'):n===todayNo?'today':'';
+    return '<button data-n="'+n+'"><span>#'+n+' · '+esc(v.en[0])+'</span><span>'+tag+'</span></button>'}).join('');
+  $('dPast').showModal();
+}
+function go(n){cur=n;$('msg').textContent='';$('g').value='';render();tick();window.scrollTo(0,0)}
+const TH=[
+['white','White',0,'#ffffff','#f4f4f4','#111111','#666666','#e63946','#d62828','#d62828','#d9d9d9','#d62828','#ffffff','#ffffff','#111111'],
+['mehfil','Mehfil night',1,'#24102b','#33173d','#f8ebdd','#bfa8ba','#4f2b59','#f5b53f','#f2708f','#6a3a73','#9a4262','#24102b','#f8ebdd','#24102b'],
+['paper','Miniature paper',0,'#f3ead6','#eadcc0','#1b2a4f','#5a6585','#dccba5','#b8892e','#d2452b','#c9b48a','#d2452b','#fbf6ea','#fffaf0','#1b2a4f'],
+['paan','Paan and gulkand',0,'#f7d3d8','#efbfc7','#163f31','#5d6f66','#e9aab6','#1f5c46','#8a1f45','#d99aa8','#8a1f45','#fff4f5','#fff8f8','#163f31'],
+['neel','Neel indigo',1,'#1d2557','#28326e','#eef0fa','#aab2d8','#2f3a78','#f2a6b9','#ff7a59','#47529a','#c85a7a','#1d2557','#eef0fa','#1d2557'],
+['haldi','Haldi',0,'#f6c445','#efb52e','#3b1d0e','#6e4520','#e3ad35','#a32a17','#7a2b12','#d49a2a','#a32a17','#fff6dc','#fff6dc','#3b1d0e'],
+['mehndi','Mehndi',0,'#e3e4c8','#d6d8b4','#4a2a14','#6f5a3e','#cdd0aa','#a3471d','#6b3e1f','#b9b98f','#a3471d','#f5f5e6','#fbfbef','#4a2a14'],
+['monsoon','Monsoon',1,'#1e3b3a','#25494a','#e9f1ec','#a8c2bb','#2d5554','#f3c969','#ff8a7a','#3f6866','#d9705f','#1e3b3a','#e9f1ec','#1e3b3a'],
+['holi','Holi',0,'#fff6ee','#ffe9dc','#2a1a3d','#6b5a7c','#f4dccd','#e8306f','#14918f','#e6c8b6','#e8306f','#fff6ee','#ffffff','#2a1a3d'],
+['chai','Masala chai',0,'#ead8c0','#e0c9ab','#3a2418','#6e5442','#d9c2a1','#9a5a2b','#b2463a','#c9ad8b','#b2463a','#f7eddf','#fbf4ea','#3a2418'],
+['rani','Rani pink',1,'#9e1450','#b21d5d','#fff1f5','#f4b8cc','#b4245f','#ffd54f','#ffe0ea','#d0477e','#ffb3c7','#9e1450','#fff1f5','#5c0a2c']];
+const VARS=['bg','bg2','ink','mute','faint','gold','rose','line','wrong','btnink','eye','pupil'];
+{const st=document.createElement('style');st.textContent=TH.map(t=>':root[data-pal='+t[0]+']{color-scheme:'+(t[2]?'dark':'light')+';'+VARS.map((v,i)=>'--'+v+':'+t[3+i]).join(';')+'}').join('\n');document.head.appendChild(st)}
+const SH='M-28 0Q-2 -19 22 0Q-2 16 -28 0Z',OUT='M-35 0Q-2 -27 29 0Q-2 23 -35 0Z';
+const LID={open:'M-36 -40H32V-12L-36 -12Z',half:'M-36 -40H32V-3L-36 -6Z',heavy:'M-36 -40H32V2Q-2 -3 -36 2Z',sly:'M-36 -40H32V-7L-36 1Z'};
+const BROW={none:'',arch:'M-33 -22Q-4 -34 27 -21',high:'M-33 -28Q-6 -47 25 -31',low:'M-33 -24Q-4 -27 27 -15'};
+const HEART='M0 3.5C-6 -1 -6.5 -6.5 -3 -6.5C-1.5 -6.5 -.4 -5.5 0 -4.2C.4 -5.5 1.5 -6.5 3 -6.5C6.5 -6.5 6 -1 0 3.5Z';
+const lashes=(L,dn)=>[-24,-17,-10,-3,4,11,18].map(x=>{const t=(x+3)/30;if(dn){const y=7*(1-t*t);return '<path d="M'+x+' '+(y+1).toFixed(1)+'L'+(x*1.1-1).toFixed(1)+' '+(y+L*.8).toFixed(1)+'" stroke-width="1.5"/>'}
+  const y=-13.5*(1-t*t);return '<path d="M'+x+' '+(y-1).toFixed(1)+'L'+(x*1.12-1).toFixed(1)+' '+(y-L).toFixed(1)+'" stroke-width="1.5"/>'}).join('');
+const EY={
+madhubani:{n:'Madhubani',L:{lid:'half',brow:'none',px:5,py:2},R:{lid:'half',brow:'none',px:5,py:2}},
+wink:{n:'Wink',L:{lid:'half',brow:'high',px:7,py:2},R:{closed:1,brow:'low'}},
+brow:{n:'Raised brow',L:{lid:'heavy',brow:'low',px:7,py:3},R:{lid:'open',brow:'high',px:7,py:1}},
+sultry:{n:'Bedroom eyes',L:{lid:'heavy',brow:'arch',px:7,py:0,lash:11,mole:1},R:{lid:'heavy',brow:'arch',px:7,py:0,lash:11}},
+hearts:{n:'Heart eyes',L:{lid:'open',brow:'arch',heart:1},R:{lid:'open',brow:'arch',heart:1}},
+peek:{n:'Checking out',L:{lid:'sly',brow:'high',px:8,py:6},R:{lid:'sly',brow:'high',px:8,py:6}}};
+const eyeSVG=(k,u)=>{const e=EY[k]||EY.madhubani;return '<svg viewBox="0 -18 160 82" aria-hidden="true">'+[[44,1,e.L],[116,-1,e.R]].map(([cx,m,o],i)=>{const c=u+k+i,sc=' transform="scale('+m+' 1)"',L=o.lash||7;
+  let body='';
+  if(o.closed)body='<g'+sc+' fill="none" stroke="var(--ink)" stroke-linecap="round"><path d="M-28 0Q-2 14 22 0" stroke-width="2.8"/><path d="M-35 0Q-2 23 29 0" stroke-width="1.3"/>'+lashes(L,1)+'</g>';
+  else{const px=o.px||0,py=o.py||0,r=9;
+    body='<clipPath id="'+c+'"><path'+sc+' d="'+SH+'"/></clipPath><g clip-path="url(#'+c+')"><rect x="-50" y="-40" width="100" height="80" fill="var(--eye)"/>'
+    +(o.heart?'<g class="pup"><path transform="translate(2 1) scale(1.55)" d="'+HEART+'" fill="var(--rose)"/></g>'
+      :'<g class="pup"><circle cx="'+px+'" cy="'+py+'" r="'+r+'" fill="#d62828"/><circle cx="'+px+'" cy="'+py+'" r="'+(r-3)+'" fill="none" stroke="var(--eye)" stroke-width="1.2"/></g>')
+    +'<path'+sc+' d="'+LID[o.lid||'half']+'" fill="var(--bg)"/></g>'
+    +'<g'+sc+' fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="'+SH+'" stroke-width="2.2"/><path d="'+OUT+'" stroke-width="1.3"/>'
+    +(o.lid&&o.lid!=='open'?'<path d="'+LID[o.lid].replace(/^M-36 -40H32V/,'M32 ').replace(/L-36 |Q/,function(x){return x})+'" stroke-width="0"/>':'')+lashes(L,0)+'</g>'}
+  const br=BROW[o.brow||'none'];
+  return '<g transform="translate('+cx+' 32)">'+body+(br?'<path'+sc+' d="'+br+'" fill="none" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>':'')+(o.mole?'<circle'+sc+' cx="-30" cy="15" r="2.4" fill="var(--ink)"/>':'')+'</g>'}).join('')+'</svg>'};
+const FN=[['tiro','Tiro','"Tiro Devanagari Hindi",serif','"Tiro Devanagari Hindi",serif','italic'],
+['rozha','Rozha','"Rozha One",serif','"Tiro Devanagari Hindi",serif','italic'],
+['yatra','Yatra','"Yatra One",serif','"Yatra One",serif','normal'],
+['kalam','Kalam','Kalam,cursive','Kalam,cursive','normal'],
+['amita','Amita','Amita,serif','Amita,serif','normal'],
+['playfair','Playfair','"Playfair Display",serif','"Playfair Display","Tiro Devanagari Hindi",serif','italic'],
+['cormorant','Cormorant','"Cormorant Garamond",serif','"Cormorant Garamond","Tiro Devanagari Hindi",serif','italic']];
+function pal(){const h=location.hash.slice(1);if(TH.some(t=>t[0]===h))S.theme=h;let t='white';document.documentElement.dataset.pal=t;
+  $('themes').innerHTML=TH.map(x=>'<button type="button" class="sw" data-th="'+x[0]+'" aria-pressed="'+(x[0]===t)+'"><i>'+[3,5,8,9].map(i=>'<b style="background:'+x[i]+'"></b>').join('')+'</i>'+x[1]+'</button>').join('');
+  const ek='madhubani';$('logo').innerHTML=eyeSVG(ek,'L');
+  $('eyes').innerHTML=Object.keys(EY).map(k=>'<button type="button" class="ew" data-ey="'+k+'" aria-pressed="'+(k===ek)+'">'+eyeSVG(k,'T')+EY[k].n+'</button>').join('');
+  const f=FN[0],rs=document.documentElement.style;rs.setProperty('--tf',f[2]);rs.setProperty('--vf',f[3]);rs.setProperty('--vi',f[4]);
+  $('fonts').innerHTML=FN.map(x=>'<button type="button" class="fw" data-fn="'+x[0]+'" aria-pressed="'+(x===f)+'"><b style=\'font-family:'+x[2]+'\'>Innocent!</b><span style=\'font-family:'+x[3]+';font-style:'+x[4]+'\'>saari rain more sang</span><small>'+x[1]+'</small></button>').join('')}
+
+function start(data){
+  load(data);pal();
+  window.claude?.hot?.snapshot?.(()=>S);
+  $('f').addEventListener('submit',e=>{e.preventDefault();const g=$('g').value;$('g').value='';guess(g);$('g').focus()});
+  $('bSkip').addEventListener('click',()=>{const s=st(cur);if(s.done)return;s.log.push({g:'',r:'skip'});advance(s,s.stage>=2?'Here is your letter hint.':'Here’s another line.')});
+  
+  
+  $('bHelp').addEventListener('click',()=>$('dHelp').showModal());
+  $('bStats').addEventListener('click',stats);
+  $('bPast').addEventListener('click',()=>{$('dHelp').close();past()});
+  $('bLogin').addEventListener('click',()=>$('dLogin').showModal());
+  $('lf').addEventListener('submit',e=>{e.preventDefault();$('lnote').textContent='Logins aren\u2019t switched on yet in this prototype. Your streak is still saved on this device.'});
+  $('bReset').addEventListener('click',()=>{delete S.days[cur];save();$('dHelp').close();go(cur)});
+  $('pastList').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('dPast').close();go(+b.dataset.n)}});
+  document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close();
+    if(e.target.id==='bSt')stats();if(e.target.id==='bToday')go(todayNo);
+    if(e.target.id==='bRes')$('dEnd').showModal();
+    if(e.target.id==='bSave'){$('dEnd').close();$('dLogin').showModal()}
+    if(e.target.id==='bAgain'){delete S.days[cur];save();$('dEnd').close();go(cur)}
+    if(e.target.id==='bShare'){const t=shareText(st(cur)),b=$('shareBox'),c=$('copied');
+      const ok=()=>{c.textContent='Copied! Paste it anywhere to share.';e.target.textContent='Copied';setTimeout(()=>{const x=$('bShare');if(x)x.textContent='Share'},2000)};
+      const fb=()=>{b.hidden=false;b.value=t;b.focus();b.select();let done=false;try{done=document.execCommand('copy')}catch(err){}
+        if(done)ok();else c.textContent='Copy the text above to share.'};
+      try{navigator.clipboard.writeText(t).then(ok,fb)}catch(err){fb()}}});
+  for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d)d.close()});
+  window.addEventListener('hashchange',pal);
+  $('fonts').addEventListener('click',e=>{const b=e.target.closest('.fw');if(b){S.font=b.dataset.fn;save();pal()}});
+  $('eyes').addEventListener('click',e=>{const b=e.target.closest('.ew');if(b){S.eye=b.dataset.ey;save();pal()}});
+  $('themes').addEventListener('click',e=>{const b=e.target.closest('.sw');if(b){S.theme=b.dataset.th;save();if(location.hash.length>1)location.hash='';pal()}});
+  setInterval(tick,30000);
+  render();tick();
+  if(st(cur).done)setTimeout(()=>{try{$('dEnd').showModal()}catch(e){}},300);
+  if(!Object.keys(S.days).some(n=>S.days[n].log.length))$('dHelp').showModal();
+}
+let booted=false;
+const boot=d=>{if(booted)return;booted=true;
+  try{start(d&&typeof d==='object'?d:{})}
+  catch(err){console.error(err);try{localStorage.removeItem('innocent:v3')}catch(_){}
+    let again=false;try{again=!sessionStorage.getItem('innocent:retry');sessionStorage.setItem('innocent:retry','1')}catch(_){}
+    if(again)location.reload();else{const m=document.getElementById('msg');if(m)m.textContent='Something went wrong loading the game. Please refresh the page.'}}};
+try{if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data??{})}catch(err){boot({})}
+setTimeout(()=>boot({}),2500);
+}
+</script>
+</body>
+</html>
