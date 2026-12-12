@@ -134,8 +134,7 @@ dialog ul{padding-left:20px}
 <svg class="morse" aria-hidden="true"><defs><pattern id="mz" width="311" height="56" patternUnits="userSpaceOnUse"><g><circle cx="2" cy="6" r="2"/><circle cx="11" cy="6" r="2"/><rect x="27" y="4" width="12" height="4" rx="2"/><circle cx="46" cy="6" r="2"/><rect x="62" y="4" width="12" height="4" rx="2"/><circle cx="81" cy="6" r="2"/><rect x="97" y="4" width="12" height="4" rx="2"/><rect x="114" y="4" width="12" height="4" rx="2"/><rect x="131" y="4" width="12" height="4" rx="2"/><rect x="157" y="4" width="12" height="4" rx="2"/><circle cx="176" cy="6" r="2"/><rect x="183" y="4" width="12" height="4" rx="2"/><circle cx="202" cy="6" r="2"/><circle cx="220" cy="6" r="2"/><rect x="236" y="4" width="12" height="4" rx="2"/><circle cx="255" cy="6" r="2"/><rect x="271" y="4" width="12" height="4" rx="2"/></g><g transform="translate(155 28)"><circle cx="2" cy="6" r="2"/><circle cx="11" cy="6" r="2"/><rect x="27" y="4" width="12" height="4" rx="2"/><circle cx="46" cy="6" r="2"/><rect x="62" y="4" width="12" height="4" rx="2"/><circle cx="81" cy="6" r="2"/><rect x="97" y="4" width="12" height="4" rx="2"/><rect x="114" y="4" width="12" height="4" rx="2"/><rect x="131" y="4" width="12" height="4" rx="2"/><rect x="157" y="4" width="12" height="4" rx="2"/><circle cx="176" cy="6" r="2"/><rect x="183" y="4" width="12" height="4" rx="2"/><circle cx="202" cy="6" r="2"/><circle cx="220" cy="6" r="2"/><rect x="236" y="4" width="12" height="4" rx="2"/><circle cx="255" cy="6" r="2"/><rect x="271" y="4" width="12" height="4" rx="2"/></g><g transform="translate(-156 28)"><circle cx="2" cy="6" r="2"/><circle cx="11" cy="6" r="2"/><rect x="27" y="4" width="12" height="4" rx="2"/><circle cx="46" cy="6" r="2"/><rect x="62" y="4" width="12" height="4" rx="2"/><circle cx="81" cy="6" r="2"/><rect x="97" y="4" width="12" height="4" rx="2"/><rect x="114" y="4" width="12" height="4" rx="2"/><rect x="131" y="4" width="12" height="4" rx="2"/><rect x="157" y="4" width="12" height="4" rx="2"/><circle cx="176" cy="6" r="2"/><rect x="183" y="4" width="12" height="4" rx="2"/><circle cx="202" cy="6" r="2"/><circle cx="220" cy="6" r="2"/><rect x="236" y="4" width="12" height="4" rx="2"/><circle cx="255" cy="6" r="2"/><rect x="271" y="4" width="12" height="4" rx="2"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#mz)"/></svg>
 <div class="page">
   <div class="top">
-    <button class="streak" id="bStats" aria-label="Your streak and stats">Streak <span id="streak">0</span></button>
-    <button class="ic" id="bLogin" aria-label="Log in to save your streak" title="Log in to save your streak">I</button>
+    <button class="streak" id="bStats" aria-label="Your streak and stats">Streak ❤️ <span id="streak">0</span></button>
     <button class="ic" id="bHelp" aria-label="Rules" title="Rules">?</button>
   </div>
   <div class="logo" id="logo" role="img" aria-label="Innocent logo: two suspicious eyes"></div>
@@ -177,16 +176,6 @@ dialog ul{padding-left:20px}
 <dialog id="dEnd" aria-label="Your result">
   <button class="ic close" data-close aria-label="Close">×</button>
   <div id="endBody" class="end pop"></div>
-</dialog>
-<dialog id="dLogin">
-  <button class="ic close" data-close aria-label="Close">×</button>
-  <h3>Log in to save your streak</h3>
-  <p>Log in so your streak and scores follow you to any device, and never reset if you clear your browser.</p>
-  <form id="lf" autocomplete="on">
-    <input id="lemail" type="email" placeholder="Your email" aria-label="Your email" required>
-    <button id="lgo">Send me a login link</button>
-  </form>
-  <p class="lnote" id="lnote">Your streak is saved on this device until you log in.</p>
 </dialog>
 <dialog id="dStats">
   <button class="ic close" data-close aria-label="Close">×</button>
@@ -311,8 +300,16 @@ const judge=(g,v)=>{const k=key(g);if(!k)return 'empty';
 /* state */
 let S={script:'rom',days:{}};
 const okS=x=>x&&typeof x==='object'&&x.days&&typeof x.days==='object'&&Object.values(x.days).every(v=>v&&Array.isArray(v.log)&&typeof v.stage==='number'&&v.stage>=0&&v.stage<=3);
-const load=d=>{try{const j=JSON.parse(localStorage.getItem('innocent:v3')||'null');if(okS(j))S=j}catch(e){}if(okS(d))S=d;try{localStorage.removeItem('innocent:v1');localStorage.removeItem('innocent:v2')}catch(e){}};
-const save=()=>{try{localStorage.setItem('innocent:v3',JSON.stringify(S))}catch(e){}};
+const load=d=>{let got=false;try{const j=JSON.parse(localStorage.getItem('innocent:v3')||'null');if(okS(j)){S=j;got=true}}catch(e){}if(!got){const c=fromCookie();if(okS(c))S=c}if(okS(d))S=d;try{localStorage.removeItem('innocent:v1');localStorage.removeItem('innocent:v2')}catch(e){}};
+const CK='innocent';
+const toCookie=()=>{const ks=Object.keys(S.days).map(Number).sort((a,b)=>b-a).slice(0,120),d={};
+  for(const n of ks){const x=S.days[n];d[n]=[x.stage,x.done?1:0,x.score]}
+  const t=S.days[todayNo];return JSON.stringify({d,t:t?{n:todayNo,l:t.log}:null})};
+const fromCookie=()=>{try{const m=document.cookie.match(/(?:^|;\s*)innocent=([^;]*)/);if(!m)return null;const j=JSON.parse(decodeURIComponent(m[1])),days={};
+  for(const n in j.d){const a=j.d[n];days[n]={stage:a[0],done:!!a[1],score:a[2],log:[]}}
+  if(j.t&&days[j.t.n])days[j.t.n].log=j.t.l||[];return {script:'rom',days}}catch(e){return null}};
+const save=()=>{try{localStorage.setItem('innocent:v3',JSON.stringify(S))}catch(e){}
+  try{document.cookie=CK+'='+encodeURIComponent(toCookie())+';max-age=63072000;path=/;SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}};
 let cur=todayNo;
 const st=n=>S.days[n]||(S.days[n]={stage:0,log:[],done:false,score:0});
 
@@ -330,7 +327,7 @@ function render(){
   const e=$('end');e.hidden=!s.done;if(s.done){e.innerHTML='<div class="cta"><button class="pri" id="bRes">See result and share</button></div>'+(cur===todayNo?'<div class="next" id="next"></div>':'');$('endBody').innerHTML=endHTML(v,s)}
 }
 function grid(s){const g=s.log.filter(x=>x.r!=='near');const used=g.map(x=>x.r==='right'?'💋':'👀');while(used.length<4)used.push('⬜');if(!s.score)used.push('❌');return used.join('')}
-function shareText(s){const used=s.log.filter(x=>x.r!=='near').length;
+function shareText(s){const used=s.score?(100-s.score)/25+1:4;
   const V=[['Totally innocent','😇'],['Mostly innocent','😇'],['Bit suspicious','😏'],['Dirty mind','😈']];
   const verdict=s.score?V[used-1][0]+' '+V[used-1][1]+' (line '+used+')':'Guilty 🔥 (didn’t get it)';
   const boxes='🟥'.repeat(s.score/25)+'⬜'.repeat(4-s.score/25);
@@ -342,7 +339,7 @@ function endHTML(v,s){
    +'<div class="note">'+esc(v.note)+'</div>'
    +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSt">Stats</button></div><div class="copied" id="copied" aria-live="polite"></div>'
    +'<textarea id="shareBox" rows="3" readonly hidden></textarea>'
-   +'<div class="savestreak">'+(streakN()?'Your streak: '+streakN()+' day'+(streakN()>1?'s':'')+'. ':'')+'<button id="bSave">Log in to save your streak</button></div>';
+   +'<div class="savestreak">Streak \u2764\ufe0f '+streakN()+'</div>';
 }
 function finish(s,score){s.done=true;s.score=score;save();render();tick();setTimeout(()=>{try{$('dEnd').showModal()}catch(e){}},450)}
 function guess(g){
@@ -443,14 +440,11 @@ function start(data){
   $('bHelp').addEventListener('click',()=>$('dHelp').showModal());
   $('bStats').addEventListener('click',stats);
   $('bPast').addEventListener('click',()=>{$('dHelp').close();past()});
-  $('bLogin').addEventListener('click',()=>$('dLogin').showModal());
-  $('lf').addEventListener('submit',e=>{e.preventDefault();$('lnote').textContent='Logins aren\u2019t switched on yet in this prototype. Your streak is still saved on this device.'});
   $('bReset').addEventListener('click',()=>{delete S.days[cur];save();$('dHelp').close();go(cur)});
   $('pastList').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('dPast').close();go(+b.dataset.n)}});
   document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close();
     if(e.target.id==='bSt')stats();if(e.target.id==='bToday')go(todayNo);
     if(e.target.id==='bRes')$('dEnd').showModal();
-    if(e.target.id==='bSave'){$('dEnd').close();$('dLogin').showModal()}
     if(e.target.id==='bAgain'||e.target.id==='bAgain2'){delete S.days[cur];save();try{$('dEnd').close()}catch(_){}go(cur)}
     const sb=e.target.closest('#bShare');if(sb){const t=shareText(st(cur)),b=$('shareBox'),c=$('copied');
       const ok=()=>{c.textContent='Result copied. Paste it anywhere to share.';const sp=sb.querySelector('span');sp.textContent='Copied';setTimeout(()=>{sp.textContent='Share'},2000);
