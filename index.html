@@ -41,6 +41,7 @@ button{cursor:pointer}
 .savestreak button{background:none;border:0;color:#d62828;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0}
 .logo svg{display:block;width:100%;overflow:visible}
 .logo{display:block;width:clamp(170px,46vw,230px);margin:clamp(4px,2vh,16px) auto 0}
+.trk{animation:none!important;transition:transform .15s}
 .pup{animation:look 6s ease-in-out infinite}
 @keyframes look{0%,35%{transform:translateX(0)}45%,75%{transform:translateX(-14px)}85%,100%{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.pup{animation:none}}
@@ -69,7 +70,11 @@ ol.verse{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .refr .v{color:var(--rose)}
 .blank{display:inline-block;min-width:4.5em;border-bottom:1.5px solid var(--gold);color:var(--gold);font-style:normal}
 .hint{margin-top:14px;font-size:15px;color:var(--gold)}
-form{margin-top:clamp(32px,7vh,56px)}
+form{margin-top:clamp(32px,7vh,56px);position:relative}
+#f input{padding-right:62px}
+.go{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:#d62828;color:#fff;display:grid;place-items:center;padding:0}
+.go svg{width:20px;height:20px;pointer-events:none}
+.go:active{transform:translateY(-50%) scale(.94)}
 input{width:100%;font-size:18px;height:56px;padding:0 16px;border:1.5px solid var(--ink);border-radius:4px;background:var(--bg)}
 input::placeholder{color:var(--mute)}
 input:focus{outline:none;border-color:#d62828}
@@ -164,7 +169,7 @@ dialog ul{padding-left:20px}
     </section>
     <div id="play">
       <form id="f" autocomplete="off">
-        <input id="g" name="g" placeholder="Enter answer" aria-label="Enter answer" enterkeyhint="go">
+        <input id="g" name="g" placeholder="Enter answer" aria-label="Enter answer" enterkeyhint="go"><button type="submit" class="go" aria-label="Submit answer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </form>
       <div class="row"><span id="ptsl"></span><button type="button" class="lnk" id="bSkip">Show next line</button></div>
       <div class="msg" id="msg"></div>
@@ -430,7 +435,7 @@ const VARS=['bg','bg2','ink','mute','faint','gold','rose','line','wrong','btnink
 {const st=document.createElement('style');st.textContent=TH.map(t=>':root[data-pal='+t[0]+']{color-scheme:'+(t[2]?'dark':'light')+';'+VARS.map((v,i)=>'--'+v+':'+t[3+i]).join(';')+'}').join('\n');document.head.appendChild(st)}
 const SH='M-28 0Q-2 -19 22 0Q-2 16 -28 0Z',OUT='M-35 0Q-2 -27 29 0Q-2 23 -35 0Z';
 const LID={open:'M-36 -40H32V-12L-36 -12Z',half:'M-36 -40H32V-3L-36 -6Z',heavy:'M-36 -40H32V2Q-2 -3 -36 2Z',sly:'M-36 -40H32V-7L-36 1Z'};
-const BROW={none:'',arch:'M-33 -22Q-4 -34 27 -21',high:'M-33 -28Q-6 -47 25 -31',low:'M-33 -24Q-4 -27 27 -15'};
+const BROW={none:'',arch:'M-33 -22Q-4 -34 27 -21',high:'M-33 -28Q-6 -47 25 -31',low:'M-33 -24Q-4 -27 27 -15',angry:'M-33 -30Q-6 -28 25 -13',flat:'M-33 -22Q-4 -24 27 -20'};
 const HEART='M0 3.5C-6 -1 -6.5 -6.5 -3 -6.5C-1.5 -6.5 -.4 -5.5 0 -4.2C.4 -5.5 1.5 -6.5 3 -6.5C6.5 -6.5 6 -1 0 3.5Z';
 const lashes=(L,dn)=>[-24,-17,-10,-3,4,11,18].map(x=>{const t=(x+3)/30;if(dn){const y=7*(1-t*t);return '<path d="M'+x+' '+(y+1).toFixed(1)+'L'+(x*1.1-1).toFixed(1)+' '+(y+L*.8).toFixed(1)+'" stroke-width="1.5"/>'}
   const y=-13.5*(1-t*t);return '<path d="M'+x+' '+(y-1).toFixed(1)+'L'+(x*1.12-1).toFixed(1)+' '+(y-L).toFixed(1)+'" stroke-width="1.5"/>'}).join('');
@@ -440,15 +445,23 @@ wink:{n:'Wink',L:{lid:'half',brow:'high',px:7,py:2},R:{closed:1,brow:'low'}},
 brow:{n:'Raised brow',L:{lid:'heavy',brow:'low',px:7,py:3},R:{lid:'open',brow:'high',px:7,py:1}},
 sultry:{n:'Bedroom eyes',L:{lid:'heavy',brow:'arch',px:7,py:0,lash:11,mole:1},R:{lid:'heavy',brow:'arch',px:7,py:0,lash:11}},
 hearts:{n:'Heart eyes',L:{lid:'open',brow:'arch',heart:1},R:{lid:'open',brow:'arch',heart:1}},
-peek:{n:'Checking out',L:{lid:'sly',brow:'high',px:8,py:6},R:{lid:'sly',brow:'high',px:8,py:6}}};
-const eyeSVG=(k,u)=>{const e=EY[k]||EY.madhubani;return '<svg viewBox="0 -18 160 82" aria-hidden="true">'+[[44,1,e.L],[116,-1,e.R]].map(([cx,m,o],i)=>{const c=u+k+i,sc=' transform="scale('+m+' 1)"',L=o.lash||7;
-  let body='';
+peek:{n:'Checking out',L:{lid:'sly',brow:'high',px:8,py:6},R:{lid:'sly',brow:'high',px:8,py:6}},
+glare:{n:'Glare',L:{lid:'half',bot:8,brow:'angry',px:0,py:0,r:8,still:1},R:{lid:'half',bot:8,brow:'angry',px:0,py:0,r:8,still:1}},
+stare:{n:'Pinpoint stare',L:{lid:'open',brow:'flat',px:0,py:0,r:4.5,still:1},R:{lid:'open',brow:'flat',px:0,py:0,r:4.5,still:1}},
+judge:{n:'Judging slits',L:{lid:'half',bot:5,brow:'angry',px:0,py:0,r:8,still:1},R:{lid:'half',bot:5,brow:'angry',px:0,py:0,r:8,still:1}},
+watch:{n:'Watching you',L:{lid:'half',brow:'flat',px:0,py:0,r:10,glint:1,trk:1},R:{lid:'half',brow:'flat',px:0,py:0,r:10,glint:1,trk:1}},
+demon:{n:'Red demon',L:{lid:'half',brow:'angry',px:0,py:0,r:11,slit:1,still:1},R:{lid:'half',brow:'angry',px:0,py:0,r:11,slit:1,still:1}},
+side:{n:'Deadly side-eye',L:{lid:'sly',bot:6,brow:'angry',px:11,py:2,r:8,still:1},R:{lid:'sly',bot:6,brow:'angry',px:11,py:2,r:8,still:1}},
+third:{n:'Third eye',third:1,L:{lid:'half',bot:8,brow:'angry',px:0,py:0,r:8,still:1},R:{lid:'half',bot:8,brow:'angry',px:0,py:0,r:8,still:1}}};
+const eyeSVG=(k,u)=>{const e=EY[k]||EY.madhubani;return '<svg viewBox="'+(e.third?'0 -34 160 98':'0 -18 160 82')+'" aria-hidden="true">'+(e.third?'<g transform="translate(80 -16) rotate(90) scale(.42)"><clipPath id="'+u+k+'t"><path d="'+SH+'"/></clipPath><g clip-path="url(#'+u+k+'t)"><rect x="-50" y="-40" width="100" height="80" fill="var(--eye)"/><circle cx="-3" cy="0" r="10" fill="#d62828"/><circle cx="-3" cy="0" r="4" fill="#111"/></g><g fill="none" stroke="var(--ink)" stroke-linejoin="round"><path d="'+SH+'" stroke-width="4.5"/><path d="'+OUT+'" stroke-width="2.6"/></g></g>':'')+[[44,1,e.L],[116,-1,e.R]].map(([cx,m,o],i)=>{const c=u+k+i,sc=' transform="scale('+m+' 1)"',L=o.lash||7;
+  let body='';const pc=o.trk?'pup trk':o.still?'pupS':'pup';
   if(o.closed)body='<g'+sc+' fill="none" stroke="var(--ink)" stroke-linecap="round"><path d="M-28 0Q-2 14 22 0" stroke-width="2.8"/><path d="M-35 0Q-2 23 29 0" stroke-width="1.3"/>'+lashes(L,1)+'</g>';
-  else{const px=o.px||0,py=o.py||0,r=9;
+  else{const px=o.px||0,py=o.py||0,r=o.r||9;
     body='<clipPath id="'+c+'"><path'+sc+' d="'+SH+'"/></clipPath><g clip-path="url(#'+c+')"><rect x="-50" y="-40" width="100" height="80" fill="var(--eye)"/>'
     +(o.heart?'<g class="pup"><path transform="translate(2 1) scale(1.55)" d="'+HEART+'" fill="var(--rose)"/></g>'
-      :'<g class="pup"><circle cx="'+px+'" cy="'+py+'" r="'+r+'" fill="#d62828"/><circle cx="'+px+'" cy="'+py+'" r="'+(r-3)+'" fill="none" stroke="var(--eye)" stroke-width="1.2"/></g>')
-    +'<path'+sc+' d="'+LID[o.lid||'half']+'" fill="var(--bg)"/></g>'
+      :o.slit?'<g class="'+pc+'"><circle cx="'+px+'" cy="'+py+'" r="'+r+'" fill="#d62828"/><ellipse cx="'+px+'" cy="'+py+'" rx="2.2" ry="'+(r*.85)+'" fill="#111"/></g>'
+      :'<g class="'+pc+'"><circle cx="'+px+'" cy="'+py+'" r="'+r+'" fill="#d62828"/>'+(r>6?'<circle cx="'+px+'" cy="'+py+'" r="'+(r-3)+'" fill="none" stroke="var(--eye)" stroke-width="1.2"/>':'<circle cx="'+px+'" cy="'+py+'" r="'+(r*.45)+'" fill="#111"/>')+(o.glint?'<circle cx="'+(px-3)+'" cy="'+(py-3.5)+'" r="2" fill="#fff"/>':'')+'</g>')
+    +'<path'+sc+' d="'+LID[o.lid||'half']+'" fill="var(--bg)"/>'+(o.bot?'<path'+sc+' d="M-36 40H32V'+o.bot+'L-36 '+o.bot+'Z" fill="var(--bg)"/>':'')+'</g>'+(o.bot?'<path'+sc+' d="M-27 '+o.bot+'Q-2 '+(o.bot+2)+' 21 '+o.bot+'" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>':'')
     +'<g'+sc+' fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><path d="'+SH+'" stroke-width="2.2"/><path d="'+OUT+'" stroke-width="1.3"/>'
     +(o.lid&&o.lid!=='open'?'<path d="'+LID[o.lid].replace(/^M-36 -40H32V/,'M32 ').replace(/L-36 |Q/,function(x){return x})+'" stroke-width="0"/>':'')+lashes(L,0)+'</g>'}
   const br=BROW[o.brow||'none'];
@@ -460,9 +473,11 @@ const FN=[['tiro','Tiro','"Tiro Devanagari Hindi",serif','"Tiro Devanagari Hindi
 ['amita','Amita','Amita,serif','Amita,serif','normal'],
 ['playfair','Playfair','"Playfair Display",serif','"Playfair Display","Tiro Devanagari Hindi",serif','italic'],
 ['cormorant','Cormorant','"Cormorant Garamond",serif','"Cormorant Garamond","Tiro Devanagari Hindi",serif','italic']];
+document.addEventListener('pointermove',e=>{for(const g of document.querySelectorAll('#logo .trk')){const b=g.closest('g[transform]').getBoundingClientRect(),dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/300);g.setAttribute('transform','translate('+(dx/d*9*k).toFixed(1)+' '+(dy/d*5*k).toFixed(1)+')')}},{passive:true});
+const EYQ=/[?&]eyes=([a-z]+)/.exec(location.search);
 function pal(){const h=location.hash.slice(1);if(TH.some(t=>t[0]===h))S.theme=h;let t='white';document.documentElement.dataset.pal=t;
   $('themes').innerHTML=TH.map(x=>'<button type="button" class="sw" data-th="'+x[0]+'" aria-pressed="'+(x[0]===t)+'"><i>'+[3,5,8,9].map(i=>'<b style="background:'+x[i]+'"></b>').join('')+'</i>'+x[1]+'</button>').join('');
-  const ek='madhubani';$('logo').innerHTML=eyeSVG(ek,'L');
+  const em=EYQ,ek=em&&EY[em[1]]?em[1]:'madhubani';$('logo').innerHTML=eyeSVG(ek,'L');
   $('eyes').innerHTML=Object.keys(EY).map(k=>'<button type="button" class="ew" data-ey="'+k+'" aria-pressed="'+(k===ek)+'">'+eyeSVG(k,'T')+EY[k].n+'</button>').join('');
   const f=FN[0],rs=document.documentElement.style;rs.setProperty('--tf',f[2]);rs.setProperty('--vf',f[3]);rs.setProperty('--vi',f[4]);
   $('fonts').innerHTML=FN.map(x=>'<button type="button" class="fw" data-fn="'+x[0]+'" aria-pressed="'+(x===f)+'"><b style=\'font-family:'+x[2]+'\'>Innocent!</b><span style=\'font-family:'+x[3]+';font-style:'+x[4]+'\'>saari rain more sang</span><small>'+x[1]+'</small></button>').join('')}
