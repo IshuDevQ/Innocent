@@ -106,6 +106,7 @@ input:focus{outline:none;border-color:#d62828}
 .cta button.pri{background:#d62828;color:#fff;border-color:#d62828}
 .next{color:var(--mute);margin-top:12px;font-size:15px}
 textarea{width:100%;font:15px/1.4 Mukta,sans-serif;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px;margin-top:10px}
+.sn{color:#9b111e;font-weight:700}
 .date{position:fixed;left:0;bottom:0;z-index:5;font-size:14px;color:var(--mute);background:var(--bg);padding:6px 12px max(10px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-top-right-radius:6px}
 dialog{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;max-width:min(500px,calc(100% - 24px));padding:22px}
 dialog::backdrop{background:#0005}
@@ -142,7 +143,7 @@ dialog ul{padding-left:20px}
 <svg class="morse" aria-hidden="true"><defs><pattern id="mz" width="311" height="56" patternUnits="userSpaceOnUse"><g><circle cx="2" cy="6" r="2"/><circle cx="11" cy="6" r="2"/><rect x="27" y="4" width="12" height="4" rx="2"/><circle cx="46" cy="6" r="2"/><rect x="62" y="4" width="12" height="4" rx="2"/><circle cx="81" cy="6" r="2"/><rect x="97" y="4" width="12" height="4" rx="2"/><rect x="114" y="4" width="12" height="4" rx="2"/><rect x="131" y="4" width="12" height="4" rx="2"/><rect x="157" y="4" width="12" height="4" rx="2"/><circle cx="176" cy="6" r="2"/><rect x="183" y="4" width="12" height="4" rx="2"/><circle cx="202" cy="6" r="2"/><circle cx="220" cy="6" r="2"/><rect x="236" y="4" width="12" height="4" rx="2"/><circle cx="255" cy="6" r="2"/><rect x="271" y="4" width="12" height="4" rx="2"/></g><g transform="translate(155 28)"><circle cx="2" cy="6" r="2"/><circle cx="11" cy="6" r="2"/><rect x="27" y="4" width="12" height="4" rx="2"/><circle cx="46" cy="6" r="2"/><rect x="62" y="4" width="12" height="4" rx="2"/><circle cx="81" cy="6" r="2"/><rect x="97" y="4" width="12" height="4" rx="2"/><rect x="114" y="4" width="12" height="4" rx="2"/><rect x="131" y="4" width="12" height="4" rx="2"/><rect x="157" y="4" width="12" height="4" rx="2"/><circle cx="176" cy="6" r="2"/><rect x="183" y="4" width="12" height="4" rx="2"/><circle cx="202" cy="6" r="2"/><circle cx="220" cy="6" r="2"/><rect x="236" y="4" width="12" height="4" rx="2"/><circle cx="255" cy="6" r="2"/><rect x="271" y="4" width="12" height="4" rx="2"/></g><g transform="translate(-156 28)"><circle cx="2" cy="6" r="2"/><circle cx="11" cy="6" r="2"/><rect x="27" y="4" width="12" height="4" rx="2"/><circle cx="46" cy="6" r="2"/><rect x="62" y="4" width="12" height="4" rx="2"/><circle cx="81" cy="6" r="2"/><rect x="97" y="4" width="12" height="4" rx="2"/><rect x="114" y="4" width="12" height="4" rx="2"/><rect x="131" y="4" width="12" height="4" rx="2"/><rect x="157" y="4" width="12" height="4" rx="2"/><circle cx="176" cy="6" r="2"/><rect x="183" y="4" width="12" height="4" rx="2"/><circle cx="202" cy="6" r="2"/><circle cx="220" cy="6" r="2"/><rect x="236" y="4" width="12" height="4" rx="2"/><circle cx="255" cy="6" r="2"/><rect x="271" y="4" width="12" height="4" rx="2"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#mz)"/></svg>
 <div class="page">
   <div class="top">
-    <button class="streak" id="bStats" aria-label="Your streak and stats">Streak ❤️ <span id="streak">0</span></button>
+    <button class="streak" id="bStats" aria-label="Your streak and stats"><span id="streak"><b class="sn">0</b> days innocent</span></button>
     <button class="ic" id="bHelp" aria-label="Rules" title="Rules">?</button>
   </div>
   <div class="logo" id="logo" role="img" aria-label="Innocent logo: two suspicious eyes"></div>
@@ -321,12 +322,13 @@ const save=()=>{try{localStorage.setItem('innocent:v3',JSON.stringify(S))}catch(
 let cur=todayNo;
 const st=n=>S.days[n]||(S.days[n]={stage:0,log:[],done:false,score:0});
 
+function streakHTML(n){return '<b class="sn">'+n+'</b> '+(n===1?'day':'days')+' innocent'}
 const L4=v=>{const w=v.hint.en;return 'What were you thinking? It’s '+(/^[aeiou]/i.test(w)?'an ':'a ')+w[0].toUpperCase()+' '+Array(w.length-1).fill('_').join(' ')};
 function render(){
   const rv=returning&&cur===todayNo&&st(cur).done;$('ret').hidden=!rv;$('arch').hidden=rv;
-  if(rv){$('play').hidden=true;$('end').hidden=true;$('ret').innerHTML=retHTML(st(cur));$('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' \u00b7 #'+cur;$('streak').textContent=streakN();return}
+  if(rv){$('play').hidden=true;$('end').hidden=true;$('ret').innerHTML=retHTML(st(cur));$('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' \u00b7 #'+cur;$('streak').innerHTML=streakHTML(streakN());return}
   const v=verseFor(cur),s=st(cur);
-  $('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · #'+cur+(cur===todayNo?'':' (replay)');$('streak').textContent=streakN();
+  $('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · #'+cur+(cur===todayNo?'':' (replay)');$('streak').innerHTML=streakHTML(streakN());
   const shown=s.done?4:s.stage+1,txt=[...v.en,L4(v)];
   $('verse').innerHTML=txt.map((t,i)=>i<shown?'<li class="box'+(i===3?' last':'')+'"><span class="n">'+(i+1)+'</span><span class="v">'+esc(t)+'</span></li>':'<li class="box hid"><span class="n">'+(i+1)+'</span><span class="v"></span></li>').join('')+(s.done?'<li class=\"box ans\"><span class=\"n\">\u2713</span><span class=\"v\">Answer: '+esc(v.ans.en)+'</span></li>':'');
   $('hint').hidden=true;
@@ -344,6 +346,7 @@ function retHTML(s){const v=verdictOf(s),boxes='\ud83d\udfe5'.repeat(s.score/25)
   return '<div class="rh">'+(s.score?'Great job today!':'Better luck tomorrow!')+'</div>'
    +'<div class="rv">'+v.t+'</div><div class="rl">'+(s.score?'Solved on '+v.l:'You didn\u2019t get it today')+' \u00b7 '+s.score+'/100</div>'
    +'<div class="rb" aria-hidden="true">'+boxes+'</div>'
+   +'<div class="savestreak">'+streakHTML(streakN())+'</div>'
    +'<div class="rs">See you tomorrow \ud83d\ude09</div><div class="next" id="next"></div>'
    +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSee">See today\u2019s riddle</button></div>'
    +'<div class="copied" id="copied" aria-live="polite"></div><textarea id="shareBox" rows="4" readonly hidden></textarea>'}
@@ -358,7 +361,7 @@ function endHTML(v,s){
    +'<div class="sc">'+s.score+' / 100</div>'
    +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSt">Stats</button></div><div class="copied" id="copied" aria-live="polite"></div>'
    +'<textarea id="shareBox" rows="3" readonly hidden></textarea>'
-   +'<div class="savestreak">Streak \u2764\ufe0f '+streakN()+'</div>';
+   +'<div class="savestreak">'+streakHTML(streakN())+'</div>';
 }
 function finish(s,score){s.done=true;s.score=score;save();render();tick();setTimeout(()=>{try{$('dEnd').showModal()}catch(e){}},450)}
 function guess(g){
@@ -385,7 +388,7 @@ function stats(){
   const streak=streakN();
   const dist=[100,75,50,25,0].map(p=>done.filter(([,x])=>x.score===p).length);const mx=Math.max(1,...dist);
   const me=st(cur).done?st(cur).score:-1;
-  $('statsBody').innerHTML='<div class="stats"><div><b>'+played+'</b><span>Played</span></div><div><b>'+(played?Math.round(wins/played*100):0)+'%</b><span>Solved</span></div><div><b>'+streak+'</b><span>Streak</span></div><div><b>'+(played?(total/played).toFixed(0):'0')+'</b><span>Avg score</span></div></div>'
+  $('statsBody').innerHTML='<div class="stats"><div><b>'+played+'</b><span>Played</span></div><div><b>'+(played?Math.round(wins/played*100):0)+'%</b><span>Solved</span></div><div><b>'+streak+'</b><span>Days innocent</span></div><div><b>'+(played?(total/played).toFixed(0):'0')+'</b><span>Avg score</span></div></div>'
    +'<div class="dist">'+[100,75,50,25,0].map((p,i)=>'<div class="dr"><span>'+(p?p:'miss')+'</span><div><div class="db'+(p===me?' me':'')+'" style="width:'+Math.max(8,dist[i]/mx*100)+'%">'+dist[i]+'</div></div></div>').join('')+'</div>';
   $('dStats').showModal();
 }
