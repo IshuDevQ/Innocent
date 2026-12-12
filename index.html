@@ -327,7 +327,7 @@ function render(){
   $('bSkip').textContent=s.stage<3?'Show next line (−25)':'Give up';
   $('chips').innerHTML=s.log.map(x=>'<span class="chip '+(x.r==='right'?'':x.r==='near'?'n':'x')+'">'+esc(x.g||'skipped')+'</span>').join('');
   $('play').hidden=s.done;
-  const e=$('end');e.hidden=!s.done;if(s.done){e.innerHTML='<div class="cta"><button class="pri" id="bRes">See result and share</button></div>'+(cur===todayNo?'<div class="next" id="next"></div>':'');$('endBody').innerHTML=endHTML(v,s)}
+  const e=$('end');e.hidden=!s.done;if(s.done){e.innerHTML='<div class="cta"><button class="pri" id="bRes">See result and share</button><button id="bAgain2">Play again</button></div>'+(cur===todayNo?'<div class="next" id="next"></div>':'');$('endBody').innerHTML=endHTML(v,s)}
 }
 function grid(s){const g=s.log.filter(x=>x.r!=='near');const used=g.map(x=>x.r==='right'?'💋':'👀');while(used.length<4)used.push('⬜');if(!s.score)used.push('❌');return used.join('')}
 function shareText(s){const used=s.log.filter(x=>x.r!=='near').length;
@@ -342,7 +342,7 @@ function endHTML(v,s){
    +'<div class="note">'+esc(v.note)+'</div>'
    +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSt">Stats</button></div><div class="copied" id="copied" aria-live="polite"></div>'
    +'<textarea id="shareBox" rows="3" readonly hidden></textarea>'
-   +'<div class="savestreak">'+(streakN()?'Your streak: '+streakN()+' day'+(streakN()>1?'s':'')+'. ':'')+'<button id="bSave">Log in to save your streak</button></div>'+'<div class="next"><button class="lnk" id="bAgain">Play again (prototype only)</button></div>';
+   +'<div class="savestreak">'+(streakN()?'Your streak: '+streakN()+' day'+(streakN()>1?'s':'')+'. ':'')+'<button id="bSave">Log in to save your streak</button></div>'+'<div class="cta"><button id="bAgain">\u21bb Play again</button></div>';
 }
 function finish(s,score){s.done=true;s.score=score;save();render();tick();setTimeout(()=>{try{$('dEnd').showModal()}catch(e){}},450)}
 function guess(g){
@@ -433,7 +433,8 @@ function pal(){const h=location.hash.slice(1);if(TH.some(t=>t[0]===h))S.theme=h;
   $('fonts').innerHTML=FN.map(x=>'<button type="button" class="fw" data-fn="'+x[0]+'" aria-pressed="'+(x===f)+'"><b style=\'font-family:'+x[2]+'\'>Innocent!</b><span style=\'font-family:'+x[3]+';font-style:'+x[4]+'\'>saari rain more sang</span><small>'+x[1]+'</small></button>').join('')}
 
 function start(data){
-  load(data);pal();
+  load(data);
+  if(/[?&]reset\b/.test(location.search)||location.hash==='#reset'){S={script:'rom',days:{}};save();try{history.replaceState(null,'',location.pathname)}catch(_){}}pal();
   window.claude?.hot?.snapshot?.(()=>S);
   $('f').addEventListener('submit',e=>{e.preventDefault();const g=$('g').value;$('g').value='';guess(g);$('g').focus()});
   $('bSkip').addEventListener('click',()=>{const s=st(cur);if(s.done)return;s.log.push({g:'',r:'skip'});advance(s,s.stage>=2?'Here is your letter hint.':'Here’s another line.')});
@@ -450,7 +451,7 @@ function start(data){
     if(e.target.id==='bSt')stats();if(e.target.id==='bToday')go(todayNo);
     if(e.target.id==='bRes')$('dEnd').showModal();
     if(e.target.id==='bSave'){$('dEnd').close();$('dLogin').showModal()}
-    if(e.target.id==='bAgain'){delete S.days[cur];save();$('dEnd').close();go(cur)}
+    if(e.target.id==='bAgain'||e.target.id==='bAgain2'){delete S.days[cur];save();try{$('dEnd').close()}catch(_){}go(cur)}
     const sb=e.target.closest('#bShare');if(sb){const t=shareText(st(cur)),b=$('shareBox'),c=$('copied');
       const ok=()=>{c.textContent='Result copied. Paste it anywhere to share.';const sp=sb.querySelector('span');sp.textContent='Copied';setTimeout(()=>{sp.textContent='Share'},2000);
         if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t}).catch(()=>{})};
