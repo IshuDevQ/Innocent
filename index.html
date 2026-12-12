@@ -327,7 +327,7 @@ function render(){
   $('bSkip').textContent=s.stage<3?'Show next line (−25)':'Give up';
   $('chips').innerHTML=s.log.map(x=>'<span class="chip '+(x.r==='right'?'':x.r==='near'?'n':'x')+'">'+esc(x.g||'skipped')+'</span>').join('');
   $('play').hidden=s.done;
-  const e=$('end');e.hidden=!s.done;if(s.done){e.innerHTML='<div class="cta"><button class="pri" id="bRes">See result and share</button><button id="bAgain2">Play again</button></div>'+(cur===todayNo?'<div class="next" id="next"></div>':'');$('endBody').innerHTML=endHTML(v,s)}
+  const e=$('end');e.hidden=!s.done;if(s.done){e.innerHTML='<div class="cta"><button class="pri" id="bRes">See result and share</button></div>'+(cur===todayNo?'<div class="next" id="next"></div>':'');$('endBody').innerHTML=endHTML(v,s)}
 }
 function grid(s){const g=s.log.filter(x=>x.r!=='near');const used=g.map(x=>x.r==='right'?'💋':'👀');while(used.length<4)used.push('⬜');if(!s.score)used.push('❌');return used.join('')}
 function shareText(s){const used=s.log.filter(x=>x.r!=='near').length;
@@ -342,7 +342,7 @@ function endHTML(v,s){
    +'<div class="note">'+esc(v.note)+'</div>'
    +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSt">Stats</button></div><div class="copied" id="copied" aria-live="polite"></div>'
    +'<textarea id="shareBox" rows="3" readonly hidden></textarea>'
-   +'<div class="savestreak">'+(streakN()?'Your streak: '+streakN()+' day'+(streakN()>1?'s':'')+'. ':'')+'<button id="bSave">Log in to save your streak</button></div>'+'<div class="cta"><button id="bAgain">\u21bb Play again</button></div>';
+   +'<div class="savestreak">'+(streakN()?'Your streak: '+streakN()+' day'+(streakN()>1?'s':'')+'. ':'')+'<button id="bSave">Log in to save your streak</button></div>';
 }
 function finish(s,score){s.done=true;s.score=score;save();render();tick();setTimeout(()=>{try{$('dEnd').showModal()}catch(e){}},450)}
 function guess(g){
