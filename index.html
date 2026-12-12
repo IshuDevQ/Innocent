@@ -331,7 +331,7 @@ function streakHTML(n){return '<b class="sn">'+n+'</b> '+(n===1?'day':'days')+' 
 const L4=v=>{const w=v.hint.en;return 'What were you thinking? It’s '+(/^[aeiou]/i.test(w)?'an ':'a ')+w[0].toUpperCase()+' '+Array(w.length-1).fill('_').join(' ')};
 function render(){
   const rv=returning&&cur===todayNo&&st(cur).done;$('ret').hidden=!rv;$('arch').hidden=rv;
-  if(rv){$('play').hidden=true;$('end').hidden=true;$('ret').innerHTML=retHTML(st(cur));$('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' \u00b7 #'+cur;$('streak').innerHTML=streakHTML(streakN());return}
+  if(rv){$('play').hidden=true;$('end').hidden=true;$('ret').innerHTML=retHTML(st(cur));$('endBody').innerHTML=endHTML(verseFor(cur),st(cur));$('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' \u00b7 #'+cur;$('streak').innerHTML=streakHTML(streakN());return}
   const v=verseFor(cur),s=st(cur);
   $('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · #'+cur+(cur===todayNo?'':' (replay)');$('streak').innerHTML=streakHTML(streakN());
   const shown=s.done?4:s.stage+1,used=s.done&&s.score?(100-s.score)/25+1:4,txt=[...v.en,L4(v)];
@@ -368,7 +368,7 @@ function endHTML(v,s){
    +'<textarea id="shareBox" rows="3" readonly hidden></textarea>'
    +'<div class="savestreak">'+streakHTML(streakN())+'</div>';
 }
-function finish(s,score){s.done=true;s.score=score;save();render();tick();setTimeout(()=>{try{$('dEnd').showModal()}catch(e){}},450)}
+function finish(s,score){s.done=true;s.score=score;save();returning=false;render();tick();setTimeout(()=>{try{$('dEnd').showModal()}catch(e){}},450)}
 function guess(g){
   const v=verseFor(cur),s=st(cur);if(s.done)return;
   const r=judge(g,v);if(r==='empty')return;
@@ -458,8 +458,9 @@ function pal(){const h=location.hash.slice(1);if(TH.some(t=>t[0]===h))S.theme=h;
 
 function start(data){
   load(data);
-  returning=!!(S.days[todayNo]&&S.days[todayNo].done);
   if(/[?&]reset\b/.test(location.search)||location.hash==='#reset'){S={script:'rom',days:{}};save();try{history.replaceState(null,'',location.pathname)}catch(_){}}pal();
+  returning=!!(S.days[todayNo]&&S.days[todayNo].done);
+
   window.claude?.hot?.snapshot?.(()=>S);
   $('f').addEventListener('submit',e=>{e.preventDefault();const g=$('g').value;$('g').value='';guess(g);$('g').focus()});
   $('bSkip').addEventListener('click',()=>{const s=st(cur);if(s.done)return;s.log.push({g:'',r:'skip'});advance(s,s.stage>=2?'Here is your letter hint.':'Here’s another line.')});
