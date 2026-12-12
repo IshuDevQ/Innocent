@@ -50,6 +50,10 @@ ol.verse{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .box{display:flex;gap:14px;align-items:baseline;border:1.5px solid var(--ink);border-left:5px solid #d62828;border-radius:8px;padding:14px 16px;background:var(--bg);min-height:58px}
 .box .n{font-size:13px;color:#d62828;font-weight:600;flex:none;width:1em}
 .box .v{font-size:clamp(18px,4.4vw,21px);line-height:1.4}
+.box.unused{border-color:#ddd;border-left-color:#f3b4b4;animation:fadeUnused .9s ease both}
+.box.unused .v,.box.unused.last .v{color:#a3a3a3}.box.unused .n{color:#e8a0a0}
+@keyframes fadeUnused{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.box.unused{animation:none}}
 .box.hid{border-style:dashed;border-color:var(--line);border-left:5px solid #f3b4b4}
 .box.hid .v{border:0;height:auto;width:auto}
 .box.last .v{color:var(--rose)}
@@ -329,8 +333,8 @@ function render(){
   if(rv){$('play').hidden=true;$('end').hidden=true;$('ret').innerHTML=retHTML(st(cur));$('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' \u00b7 #'+cur;$('streak').innerHTML=streakHTML(streakN());return}
   const v=verseFor(cur),s=st(cur);
   $('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · #'+cur+(cur===todayNo?'':' (replay)');$('streak').innerHTML=streakHTML(streakN());
-  const shown=s.done?4:s.stage+1,txt=[...v.en,L4(v)];
-  $('verse').innerHTML=txt.map((t,i)=>i<shown?'<li class="box'+(i===3?' last':'')+'"><span class="n">'+(i+1)+'</span><span class="v">'+esc(t)+'</span></li>':'<li class="box hid"><span class="n">'+(i+1)+'</span><span class="v"></span></li>').join('')+(s.done?'<li class=\"box ans\"><span class=\"n\">\u2713</span><span class=\"v\">Answer: '+esc(v.ans.en)+'</span></li>':'');
+  const shown=s.done?4:s.stage+1,used=s.done&&s.score?(100-s.score)/25+1:4,txt=[...v.en,L4(v)];
+  $('verse').innerHTML=txt.map((t,i)=>i<shown?'<li class="box'+(i===3?' last':'')+(i>=used?' unused" style="animation-delay:'+((i-used)*.35+.2)+'s':'')+'"><span class="n">'+(i+1)+'</span><span class="v">'+esc(t)+'</span></li>':'<li class="box hid"><span class="n">'+(i+1)+'</span><span class="v"></span></li>').join('')+(s.done?'<li class=\"box ans\"><span class=\"n\">\u2713</span><span class=\"v\">Answer: '+esc(v.ans.en)+'</span></li>':'');
   $('hint').hidden=true;
   $('ptsl').textContent=s.done?'':PTS[s.stage]+' points if you get it now';
   $('bSkip').textContent=s.stage<3?'Show next line (−25)':'Give up';
