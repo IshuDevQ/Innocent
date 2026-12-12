@@ -92,6 +92,9 @@ input:focus{outline:none;border-color:#d62828}
 .grid{font-size:22px;letter-spacing:4px;margin:4px 0}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .cta button{min-height:48px;padding:0 22px;border-radius:4px;border:1.5px solid var(--ink);background:transparent;font-weight:600}
+.cta button{display:inline-flex;align-items:center;gap:8px}
+.shi{width:20px;height:20px;pointer-events:none}
+#bShare span{pointer-events:none}
 .cta button.pri{background:#d62828;color:#fff;border-color:#d62828}
 .next{color:var(--mute);margin-top:12px;font-size:15px}
 textarea{width:100%;font:15px/1.4 Mukta,sans-serif;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px;margin-top:10px}
@@ -327,14 +330,17 @@ function render(){
   const e=$('end');e.hidden=!s.done;if(s.done){e.innerHTML='<div class="cta"><button class="pri" id="bRes">See result and share</button></div>'+(cur===todayNo?'<div class="next" id="next"></div>':'');$('endBody').innerHTML=endHTML(v,s)}
 }
 function grid(s){const g=s.log.filter(x=>x.r!=='near');const used=g.map(x=>x.r==='right'?'💋':'👀');while(used.length<4)used.push('⬜');if(!s.score)used.push('❌');return used.join('')}
-function shareText(s){return 'INNOCENT! #'+cur+' · '+s.score+'/100\n'+grid(s)+'\nYour lover, friend? 😏'}
+function shareText(s){const used=s.log.filter(x=>x.r!=='near').length;
+  const V=[['Totally innocent','😇'],['Mostly innocent','😇'],['Bit suspicious','😏'],['Dirty mind','😈']];
+  const verdict=s.score?V[used-1][0]+' '+V[used-1][1]+' (line '+used+')':'Guilty 🔥 (didn’t get it)';
+  const boxes='🟥'.repeat(s.score/25)+'⬜'.repeat(4-s.score/25);
+  return 'INNOCENT! #'+cur+'\nVerdict: '+verdict+'\n'+boxes+' '+s.score+'/100\nhttps://ishudevq.github.io/Innocent/'}
 function endHTML(v,s){
   const win=s.score>0;
   return '<div class="lab">'+(win?'You got it! The answer is':'The answer was')+'</div><h2>'+esc(v.ans.en)+' <span>('+esc(v.ans.rom)+')</span></h2>'
    +'<div class="sc">'+s.score+' / 100</div>'
-   +'<div class="grid" aria-label="Your result">'+grid(s)+'</div>'
    +'<div class="note">'+esc(v.note)+'</div>'
-   +'<div class="cta"><button class="pri" id="bShare">Share</button><button id="bSt">Stats</button></div><div class="copied" id="copied" aria-live="polite"></div>'
+   +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSt">Stats</button></div><div class="copied" id="copied" aria-live="polite"></div>'
    +'<textarea id="shareBox" rows="3" readonly hidden></textarea>'
    +'<div class="savestreak">'+(streakN()?'Your streak: '+streakN()+' day'+(streakN()>1?'s':'')+'. ':'')+'<button id="bSave">Log in to save your streak</button></div>'+'<div class="next"><button class="lnk" id="bAgain">Play again (prototype only)</button></div>';
 }
@@ -445,8 +451,9 @@ function start(data){
     if(e.target.id==='bRes')$('dEnd').showModal();
     if(e.target.id==='bSave'){$('dEnd').close();$('dLogin').showModal()}
     if(e.target.id==='bAgain'){delete S.days[cur];save();$('dEnd').close();go(cur)}
-    if(e.target.id==='bShare'){const t=shareText(st(cur)),b=$('shareBox'),c=$('copied');
-      const ok=()=>{c.textContent='Copied! Paste it anywhere to share.';e.target.textContent='Copied';setTimeout(()=>{const x=$('bShare');if(x)x.textContent='Share'},2000)};
+    const sb=e.target.closest('#bShare');if(sb){const t=shareText(st(cur)),b=$('shareBox'),c=$('copied');
+      const ok=()=>{c.textContent='Result copied. Paste it anywhere to share.';const sp=sb.querySelector('span');sp.textContent='Copied';setTimeout(()=>{sp.textContent='Share'},2000);
+        if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t}).catch(()=>{})};
       const fb=()=>{b.hidden=false;b.value=t;b.focus();b.select();let done=false;try{done=document.execCommand('copy')}catch(err){}
         if(done)ok();else c.textContent='Copy the text above to share.'};
       try{navigator.clipboard.writeText(t).then(ok,fb)}catch(err){fb()}}});
