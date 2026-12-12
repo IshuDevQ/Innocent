@@ -328,7 +328,7 @@ function render(){
   const v=verseFor(cur),s=st(cur);
   $('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · #'+cur+(cur===todayNo?'':' (replay)');$('streak').textContent=streakN();
   const shown=s.done?4:s.stage+1,txt=[...v.en,L4(v)];
-  $('verse').innerHTML=txt.map((t,i)=>i<shown?'<li class="box'+(i===3?' last':'')+'"><span class="n">'+(i+1)+'</span><span class="v">'+esc(t)+'</span></li>':'<li class="box hid"><span class="n">'+(i+1)+'</span><span class="v"></span></li>').join('')+(s.done?'<li class=\"box ans\"><span class=\"n\">\u2713</span><span class=\"v\">Answer: '+esc(v.ans.en)+' ('+esc(v.ans.rom)+')</span></li>':'');
+  $('verse').innerHTML=txt.map((t,i)=>i<shown?'<li class="box'+(i===3?' last':'')+'"><span class="n">'+(i+1)+'</span><span class="v">'+esc(t)+'</span></li>':'<li class="box hid"><span class="n">'+(i+1)+'</span><span class="v"></span></li>').join('')+(s.done?'<li class=\"box ans\"><span class=\"n\">\u2713</span><span class=\"v\">Answer: '+esc(v.ans.en)+'</span></li>':'');
   $('hint').hidden=true;
   $('ptsl').textContent=s.done?'':PTS[s.stage]+' points if you get it now';
   $('bSkip').textContent=s.stage<3?'Show next line (−25)':'Give up';
@@ -354,9 +354,8 @@ function shareText(s){const used=s.score?(100-s.score)/25+1:4;
   return 'INNOCENT! #'+cur+'\nVerdict: '+verdict+'\n'+boxes+' '+s.score+'/100\nhttps://ishudevq.github.io/Innocent/'}
 function endHTML(v,s){
   const win=s.score>0;
-  return '<div class="lab">'+(win?'You got it! The answer is':'The answer was')+'</div><h2>'+esc(v.ans.en)+' <span>('+esc(v.ans.rom)+')</span></h2>'
+  return '<div class="lab">'+(win?'You got it! The answer is':'The answer was')+'</div><h2>'+esc(v.ans.en)+'</h2>'
    +'<div class="sc">'+s.score+' / 100</div>'
-   +'<div class="note">'+esc(v.note)+'</div>'
    +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSt">Stats</button></div><div class="copied" id="copied" aria-live="polite"></div>'
    +'<textarea id="shareBox" rows="3" readonly hidden></textarea>'
    +'<div class="savestreak">Streak \u2764\ufe0f '+streakN()+'</div>';
