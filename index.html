@@ -89,6 +89,7 @@ input:focus{outline:none;border-color:#d62828}
 .ret .rs{font-size:18px;margin-top:10px}
 .ret .cta{justify-content:center}
 .pop{margin:0;text-align:center}
+.pop .pv{font-size:24px;font-weight:700;margin:6px 0 2px;line-height:1.2}.pop .pv span{display:block;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
 .pop .lab{font-size:15px;color:var(--mute);margin-top:6px}
 .pop h2{color:#d62828;margin:2px 0 8px}
 .pop h2 span{font-size:.6em;color:var(--mute)}
@@ -363,7 +364,7 @@ function shareText(s){const used=s.score?(100-s.score)/25+1:4;
 function endHTML(v,s){
   const win=s.score>0;
   return '<div class="lab">'+(win?'You got it! The answer is':'The answer was')+'</div><h2>'+esc(v.ans.en)+'</h2>'
-   +'<div class="sc">'+s.score+' / 100</div>'
+   +'<div class="pv"><span>Verdict</span>'+verdictOf(s).t+'</div><div class="sc">'+s.score+' / 100</div>'
    +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSt">Stats</button></div><div class="copied" id="copied" aria-live="polite"></div>'
    +'<textarea id="shareBox" rows="3" readonly hidden></textarea>'
    +'<div class="savestreak">'+streakHTML(streakN())+'</div>';
