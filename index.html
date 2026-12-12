@@ -169,7 +169,7 @@ dialog ul{padding-left:20px}
 <dialog id="dHelp">
   <button class="ic close" data-close aria-label="Close">×</button>
   <h3>Rules</h3>
-  <p>Each day brings one riddle in four lines. It sounds like a woman describing her lover. It is really about an everyday thing.</p>
+  <p>Each day brings one riddle in four lines. It reads like a love poem, but the answer is always an everyday object.</p>
   <ul>
     <li>You start with line 1. Type what the thing is and press enter.</li>
     <li>You start on 100 points. Each new line costs 25: solve on line 1 for 100, line 2 for 75, line 3 for 50, line 4 for 25.</li>
@@ -271,7 +271,7 @@ const V=[
  ans:{rom:'lehnga',dev:'लहँगा',en:'a long skirt'},hint:{hi:'lehnga',en:'skirt'},
  ok:['lehnga','lehenga','lahnga','lahanga','lahenga','lengha','lehnga choli','lehenga choli','ghagra','ghaghra','ghagra choli','skirt','long skirt','petticoat','लहँगा','लहंगा','घाघरा'],
  near:['saree','sari','salwar','shalwar','pyjama','pajama','pants','trousers','jeans','dhoti','kurta','dupatta','chunri','dress','gown','frock','cloth','kapda','saddle','horse','ghoda','cycle','bicycle','swing','jhoola'],
- note:'Every line is just a woman shopping for a lehnga: she steps into it, checks the size and pays too much.'},
+ note:'Every line is just someone shopping for a lehnga: stepping into it, checking the size and paying too much.'},
 {id:'huqqa',spice:'Spicy',
  rom:['nahaay dhoy sej meri aayo','le chuma munh munh hi lagaayo','itni baat mein thukkam-thukka'],
  dev:['नहाय धोय सेज मेरी आयो','ले चूमा मुँह मुँह ही लगायो','इतनी बात में थुक्कम-थुक्का'],
@@ -283,7 +283,7 @@ const V=[
 ];
 const START=new Date(2026,11,12);
 const PTS=[100,75,50,25];
-const WRONG=['Not him. Here’s another line.','Wrong lover. Read on.','Your heart says yes, the riddle says no.','Not quite.'];
+const WRONG=['Not that one. Here’s another line.','Wrong lover. Read on.','Your heart says yes, the riddle says no.','Not quite.'];
 const NEAR=['Warm! Close but not quite. No points lost.','So close you can feel it. Try again, free.','Nearly. Think more particular. Free try.'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
