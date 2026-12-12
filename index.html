@@ -339,7 +339,7 @@ const st=n=>S.days[n]||(S.days[n]={stage:0,log:[],done:false,score:0});
 
 function streakHTML(n){return '<b class="sn">'+n+'</b> '+(n===1?'day':'days')+' innocent'}
 const L4=v=>'What were you thinking? '+(v.obv||'');
-const LET=v=>{const w=v.hint.en;return 'Starts with '+w[0].toUpperCase()+'\u00a0'+Array(w.length-1).fill('_').join('\u00a0')};
+const LET=v=>'Starts with '+v.hint.en[0].toUpperCase();
 function render(){
   const rv=returning&&cur===todayNo&&st(cur).done;$('ret').hidden=!rv;$('arch').hidden=rv;
   if(rv){$('play').hidden=true;$('end').hidden=true;$('ret').innerHTML=retHTML(st(cur));$('endBody').innerHTML=endHTML(verseFor(cur),st(cur));$('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' \u00b7 #'+cur;$('streak').innerHTML=streakHTML(streakN());return}
