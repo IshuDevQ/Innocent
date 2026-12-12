@@ -58,8 +58,12 @@ ol.verse{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .box.hid{border-style:dashed;border-color:var(--line);border-left:5px solid #f3b4b4}
 .box.hid .v{border:0;height:auto;width:auto}
 .lh{display:block;margin-top:6px;font:700 15px/1.3 Mukta,system-ui,sans-serif;font-style:normal;color:#d62828;letter-spacing:.06em}
+.bigk{color:#d62828;font-weight:700;font-style:normal;font-family:Mukta,system-ui,sans-serif;font-size:1.15em}
+.box.unused .bigk{color:#e8a0a0}
 .bigl{display:block;font:700 28px/1 Mukta,system-ui,sans-serif;font-style:normal;color:#d62828;letter-spacing:.04em}
-.box.unused .bigl{color:#e8a0a0}
+.box.unused .bigk{color:#d62828;font-weight:700;font-style:normal;font-family:Mukta,system-ui,sans-serif;font-size:1.15em}
+.box.unused .bigk{color:#e8a0a0}
+.bigl{color:#e8a0a0}
 .box.unused .lh{color:#e8a0a0}
 .box.last .v{color:var(--rose)}
 .box.ans{border-color:#d62828;background:#d62828;color:#fff}
@@ -190,7 +194,7 @@ dialog ul{padding-left:20px}
   <ul>
     <li>You start with line 1. Type what the thing is and press enter.</li>
     <li>You start on 100 points. Each new line costs 25: solve on line 1 for 100, line 2 for 75, line 3 for 50, line 4 for 25.</li>
-    <li>Every wrong answer opens the next line. Line 3 is just the first letter. Line 4 gives the game away and shows how long the word is.</li>
+    <li>Every wrong answer opens the next line. Line 3 tells you the first letter. Line 4 gives the game away and shows how long the word is.</li>
     <li>Miss on line 4 and the game ends with 0. Win or lose, the answer is shown at the end.</li>
     <li>A close answer gets a nudge and costs nothing.</li>
   </ul>
@@ -354,7 +358,7 @@ function render(){
   const v=verseFor(cur),s=st(cur);
   $('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · #'+cur+(cur===todayNo?'':' (replay)');$('streak').innerHTML=streakHTML(streakN());
   const shown=s.done?4:s.stage+1,used=s.done&&s.score?(100-s.score)/25+1:4,txt=[v.en[0],v.en[1],'',L4(v)];
-  $('verse').innerHTML=txt.map((t,i)=>i<shown?'<li class="box'+(i===3?' last':'')+(i>=used?' unused" style="animation-delay:'+((i-used)*.35+.2)+'s':'')+'"><span class="n">'+(i+1)+'</span><span class="v">'+esc(t)+(i===2?'<span class="bigl" aria-label="Starts with '+v.hint.en[0].toUpperCase()+'">'+v.hint.en[0].toUpperCase()+'</span>':i===3?'<span class="lh">'+PAT(v)+'</span>':'')+'</span></li>':'<li class="box hid"><span class="n">'+(i+1)+'</span><span class="v"></span></li>').join('')+(s.done?'<li class=\"box ans\"><span class=\"n\">\u2713</span><span class=\"v\">Answer: '+esc(v.ans.en)+'</span></li>':'');
+  $('verse').innerHTML=txt.map((t,i)=>i<shown?'<li class="box'+(i===3?' last':'')+(i>=used?' unused" style="animation-delay:'+((i-used)*.35+.2)+'s':'')+'"><span class="n">'+(i+1)+'</span><span class="v">'+esc(t)+(i===2?'It starts with <b class="bigk">'+v.hint.en[0].toUpperCase()+'</b>':i===3?'<span class="lh">'+PAT(v)+'</span>':'')+'</span></li>':'<li class="box hid"><span class="n">'+(i+1)+'</span><span class="v"></span></li>').join('')+(s.done?'<li class=\"box ans\"><span class=\"n\">\u2713</span><span class=\"v\">Answer: '+esc(v.ans.en)+'</span></li>':'');
   $('hint').hidden=true;
   $('ptsl').textContent=s.done?'':PTS[s.stage]+' points if you get it now';
   $('bSkip').textContent=s.stage<3?'Show next line (−25)':'Give up';
