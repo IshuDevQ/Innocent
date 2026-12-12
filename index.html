@@ -76,6 +76,13 @@ input:focus{outline:none;border-color:#d62828}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.shake{animation:none!important}}
 .end .grid{font-size:26px}
+.ret{text-align:center;padding:clamp(8px,4vh,40px) 0;background:var(--bg);border:1.5px solid var(--ink);border-left:5px solid #d62828;border-radius:8px;padding:28px 18px}
+.ret .rh{font:400 clamp(28px,6.5vw,38px)/1.1 var(--tf);color:#d62828}
+.ret .rv{font-size:22px;font-weight:600;margin-top:12px}
+.ret .rl{color:var(--mute);font-size:15px}
+.ret .rb{font-size:30px;letter-spacing:6px;margin:12px 0 4px}
+.ret .rs{font-size:18px;margin-top:10px}
+.ret .cta{justify-content:center}
 .pop{margin:0;text-align:center}
 .pop .lab{font-size:15px;color:var(--mute);margin-top:6px}
 .pop h2{color:#d62828;margin:2px 0 8px}
@@ -154,6 +161,7 @@ dialog ul{padding-left:20px}
       <div class="chips" id="chips"></div>
     </div>
     <div class="end" id="end" hidden></div>
+    <section class="ret" id="ret" hidden></section>
   </main>
   <div class="date" id="sub"></div>
 </div>
@@ -315,6 +323,8 @@ const st=n=>S.days[n]||(S.days[n]={stage:0,log:[],done:false,score:0});
 
 const L4=v=>'Your lover, friend? No, friend, it’s a '+v.hint.en[0].toUpperCase()+' '+Array(v.hint.en.length-1).fill('_').join(' ')+' ('+v.hint.en.length+' letters)';
 function render(){
+  const rv=returning&&cur===todayNo&&st(cur).done;$('ret').hidden=!rv;$('arch').hidden=rv;
+  if(rv){$('play').hidden=true;$('end').hidden=true;$('ret').innerHTML=retHTML(st(cur));$('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' \u00b7 #'+cur;$('streak').textContent=streakN();return}
   const v=verseFor(cur),s=st(cur);
   $('sub').textContent=today().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · #'+cur+(cur===todayNo?'':' (replay)');$('streak').textContent=streakN();
   const shown=s.done?4:s.stage+1,txt=[...v.en,L4(v)];
@@ -327,6 +337,16 @@ function render(){
   const e=$('end');e.hidden=!s.done;if(s.done){e.innerHTML='<div class="cta"><button class="pri" id="bRes">See result and share</button></div>'+(cur===todayNo?'<div class="next" id="next"></div>':'');$('endBody').innerHTML=endHTML(v,s)}
 }
 function grid(s){const g=s.log.filter(x=>x.r!=='near');const used=g.map(x=>x.r==='right'?'💋':'👀');while(used.length<4)used.push('⬜');if(!s.score)used.push('❌');return used.join('')}
+let returning=false;
+function verdictOf(s){const used=s.score?(100-s.score)/25+1:4;const V=[['Totally innocent','\ud83d\ude07'],['Mostly innocent','\ud83d\ude07'],['Bit suspicious','\ud83d\ude0f'],['Dirty mind','\ud83d\ude08']];
+  return s.score?{t:V[used-1][0],e:V[used-1][1],l:'line '+used}:{t:'Guilty',e:'\ud83d\udd25',l:'didn\u2019t get it'}}
+function retHTML(s){const v=verdictOf(s),boxes='\ud83d\udfe5'.repeat(s.score/25)+'\u2b1c'.repeat(4-s.score/25);
+  return '<div class="rh">'+(s.score?'Great job today!':'Better luck tomorrow!')+'</div>'
+   +'<div class="rv">'+v.t+' '+v.e+'</div><div class="rl">'+(s.score?'Solved on '+v.l:'You didn\u2019t get it today')+' \u00b7 '+s.score+'/100</div>'
+   +'<div class="rb" aria-hidden="true">'+boxes+'</div>'
+   +'<div class="rs">See you tomorrow \ud83d\ude09</div><div class="next" id="next"></div>'
+   +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSee">See today\u2019s riddle</button></div>'
+   +'<div class="copied" id="copied" aria-live="polite"></div><textarea id="shareBox" rows="4" readonly hidden></textarea>'}
 function shareText(s){const used=s.score?(100-s.score)/25+1:4;
   const V=[['Totally innocent','😇'],['Mostly innocent','😇'],['Bit suspicious','😏'],['Dirty mind','😈']];
   const verdict=s.score?V[used-1][0]+' '+V[used-1][1]+' (line '+used+')':'Guilty 🔥 (didn’t get it)';
@@ -357,7 +377,7 @@ function advance(s,txt){
 }
 function tick(){const n=$('next');if(!n)return;const t=today();t.setDate(t.getDate()+1);const ms=t-new Date();
   if(ms<=0){location.reload();return}
-  const h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4);n.textContent='Next verse in '+h+'h '+mi+'m';}
+  const h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4);n.textContent='Next riddle in '+h+'h '+mi+'m';}
 function streakN(){let k=0;for(let n=todayNo;n>=1;n--){const x=S.days[n];if(x&&x.done&&x.score>0)k++;else if(n===todayNo&&!(x&&x.done))continue;else break}return k}
 function stats(){
   const done=Object.entries(S.days).filter(([n,x])=>x.done&&+n<=todayNo);
@@ -431,6 +451,7 @@ function pal(){const h=location.hash.slice(1);if(TH.some(t=>t[0]===h))S.theme=h;
 
 function start(data){
   load(data);
+  returning=!!(S.days[todayNo]&&S.days[todayNo].done);
   if(/[?&]reset\b/.test(location.search)||location.hash==='#reset'){S={script:'rom',days:{}};save();try{history.replaceState(null,'',location.pathname)}catch(_){}}pal();
   window.claude?.hot?.snapshot?.(()=>S);
   $('f').addEventListener('submit',e=>{e.preventDefault();const g=$('g').value;$('g').value='';guess(g);$('g').focus()});
@@ -445,6 +466,7 @@ function start(data){
   document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close();
     if(e.target.id==='bSt')stats();if(e.target.id==='bToday')go(todayNo);
     if(e.target.id==='bRes')$('dEnd').showModal();
+    if(e.target.id==='bSee'){returning=false;render();tick()}
     if(e.target.id==='bAgain'||e.target.id==='bAgain2'){delete S.days[cur];save();try{$('dEnd').close()}catch(_){}go(cur)}
     const sb=e.target.closest('#bShare');if(sb){const t=shareText(st(cur)),b=$('shareBox'),c=$('copied');
       const ok=()=>{c.textContent='Result copied. Paste it anywhere to share.';const sp=sb.querySelector('span');sp.textContent='Copied';setTimeout(()=>{sp.textContent='Share'},2000);
@@ -459,7 +481,6 @@ function start(data){
   $('themes').addEventListener('click',e=>{const b=e.target.closest('.sw');if(b){S.theme=b.dataset.th;save();if(location.hash.length>1)location.hash='';pal()}});
   setInterval(tick,30000);
   render();tick();
-  if(st(cur).done)setTimeout(()=>{try{$('dEnd').showModal()}catch(e){}},300);
   if(!Object.keys(S.days).some(n=>S.days[n].log.length))$('dHelp').showModal();
 }
 let booted=false;
