@@ -537,7 +537,7 @@ LOGOS.inkwatch=LOGOS.inkresp.replace('class="iaf still wk-loop"','class="iaf sti
 const LGQ=/[?&]logo=([a-z]+)/.exec(location.search);
 const EYQ=/[?&]eyes=([a-z]+)/.exec(location.search);
 
-function eyeRoll(){const root=document.querySelector('#logo .iaf[data-roll]');if(!root||window.ROLLING)return;const wc=root.querySelector('.wc');if(wc&&+getComputedStyle(wc).opacity>.02){setTimeout(eyeRoll,400);return}window.ROLLING=1;root.classList.add('rolling');const DBL=root.dataset.roll==='2',DUR=DBL?3600:2200;
+function eyeRoll(){const root=document.querySelector('#logo .iaf[data-roll]');if(!root||window.ROLLING)return;const wc=root.querySelector('.wc');if(wc&&+getComputedStyle(wc).opacity>.02){setTimeout(eyeRoll,400);return}window.ROLLING=1;root.classList.add('rolling');const DBL=root.dataset.roll==='2',DUR=DBL?3000:2200;
   const ir=[...root.querySelectorAll('.eb img')];
   ir.forEach(im=>{const w=im.offsetWidth,h=im.offsetHeight,cur=im.style.transform||'translate(0px,0px)',T=(x,y)=>'translate('+(x*w).toFixed(1)+'px,'+(y*h).toFixed(1)+'px)';
     im.style.transition='none';
