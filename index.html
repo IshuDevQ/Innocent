@@ -47,7 +47,7 @@ button{cursor:pointer}
 .logo.wink .wk-solve .wo{animation:wkO 1.4s 2}.logo.wink .wk-solve .wc{animation:wkC 1.4s 2}
 .logo.wink .wk-loop .wo{animation:wkO 1.4s 1}.logo.wink .wk-loop .wc{animation:wkC 1.4s 1}
 @keyframes wkLO{0%,84%,94%,100%{opacity:1}86%,92%{opacity:0}}@keyframes wkLC{0%,84%,94%,100%{opacity:0}86%,92%{opacity:1}}@keyframes wkO{0%,30%,70%,100%{opacity:1}35%,65%{opacity:0}}@keyframes wkC{0%,30%,70%,100%{opacity:0}35%,65%{opacity:1}}
-.iaf[data-roll].wk-loop .wc{animation:wkLCs 7s infinite}.logo.wink .iaf[data-roll].wk-loop .wc{animation:wkCs 2.2s 1}@keyframes wkLCs{0%,76%,100%{opacity:0}81%,91%{opacity:1}96%{opacity:0}}@keyframes wkCs{0%,20%,90%,100%{opacity:0}35%,72%{opacity:1}}
+.iaf[data-roll].wk-loop .wc{animation:wkLCs 7s infinite}.logo.wink .iaf[data-roll].wk-loop .wc{animation:wkCs 2.2s 1}.iaf.rolling .wc{animation-play-state:paused!important;opacity:0!important}@keyframes wkLCs{0%,76%,100%{opacity:0}81%,91%{opacity:1}96%{opacity:0}}@keyframes wkCs{0%,20%,90%,100%{opacity:0}35%,72%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.wk-loop .wo,.wk-loop .wc{animation:none}}
 .ia{position:relative;line-height:0}.ia img{display:block;width:100%}.ia .hd{position:relative;animation:iaHd 6s ease-in-out infinite;transform-origin:50% 92%}.ia .lk{position:absolute;left:0;top:0;animation:iaSw 6s ease-in-out infinite;animation-delay:.7s}.ia .ey{position:absolute}.iaf{position:relative;line-height:0}.iaf img{display:block;width:100%}.iaf .hd{position:relative;animation:iafX 9s ease-in-out infinite;transform-origin:46% 85%}.iaf .lk{position:absolute;left:0;top:0;animation:iaSw 6s ease-in-out infinite;animation-delay:.7s}.iaf .eb{position:absolute;inset:0}.iaf .eb img{position:absolute;width:auto;transition:transform .15s ease-out}.iaf .ey{position:absolute}@keyframes iafX{0%,100%{transform:perspective(500px) rotateY(-22deg) rotateX(0deg) rotate(-2deg)}12%,38%{transform:perspective(500px) rotateY(0deg) rotateX(-3deg) rotate(0deg)}50%{transform:perspective(500px) rotateY(22deg) rotateX(0deg) rotate(2deg)}62%,88%{transform:perspective(500px) rotateY(0deg) rotateX(-3deg) rotate(0deg)}}@media (prefers-reduced-motion:reduce){.iaf .hd,.iaf .lk{animation:none}}
 .iad{perspective:380px}.iaf.iad .hd{transform-style:preserve-3d;animation:iadT 9s ease-in-out infinite;transform-origin:46% 55% -10px}.iad .zb{position:absolute;inset:0;transform:translateZ(-18px) scale(1.047)}.iad .zf{position:relative;transform:translateZ(2px)}@keyframes iadT{0%,100%{transform:rotateY(-22deg) rotateX(0deg) rotate(-2deg)}12%,38%{transform:rotateY(0deg) rotateX(-4deg) rotate(0deg)}50%{transform:rotateY(22deg) rotateX(0deg) rotate(2deg)}62%,88%{transform:rotateY(0deg) rotateX(-4deg) rotate(0deg)}}@media (prefers-reduced-motion:reduce){.iaf.iad .hd{animation:none}}
@@ -537,12 +537,12 @@ LOGOS.inkwatch=LOGOS.inkresp.replace('class="iaf still wk-loop"','class="iaf sti
 const LGQ=/[?&]logo=([a-z]+)/.exec(location.search);
 const EYQ=/[?&]eyes=([a-z]+)/.exec(location.search);
 
-function eyeRoll(){const root=document.querySelector('#logo .iaf[data-roll]');if(!root||window.ROLLING)return;window.ROLLING=1;
+function eyeRoll(){const root=document.querySelector('#logo .iaf[data-roll]');if(!root||window.ROLLING)return;const wc=root.querySelector('.wc');if(wc&&+getComputedStyle(wc).opacity>.02){setTimeout(eyeRoll,400);return}window.ROLLING=1;root.classList.add('rolling');
   const ir=[...root.querySelectorAll('.eb img')];
   ir.forEach(im=>{const w=im.offsetWidth,h=im.offsetHeight,cur=im.style.transform||'translate(0px,0px)',T=(x,y)=>'translate('+(x*w).toFixed(1)+'px,'+(y*h).toFixed(1)+'px)';
     im.style.transition='none';
     im.animate([{transform:cur},{transform:T(.08,.04),offset:.1},{transform:T(.27,-.16),offset:.27},{transform:T(.12,-.42),offset:.42},{transform:T(-.12,-.43),offset:.56},{transform:T(-.28,-.14),offset:.72},{transform:T(0,0)}],{duration:2200,easing:'ease-in-out',fill:'forwards'}).onfinish=function(){im.style.transform='translate(0px,0px)';this.cancel()}});
-  setTimeout(()=>{window.ROLLING=0},2220)}
+  setTimeout(()=>{window.ROLLING=0;root.classList.remove('rolling')},2220)}
 function winkNow(){const l=$('logo');if(!l)return;l.classList.remove('wink');void l.offsetWidth;l.classList.add('wink');clearTimeout(winkNow.t);winkNow.t=setTimeout(()=>l.classList.remove('wink'),3000)}
 function pal(){const h=location.hash.slice(1);if(TH.some(t=>t[0]===h))S.theme=h;let t='white';document.documentElement.dataset.pal=t;
   $('themes').innerHTML=TH.map(x=>'<button type="button" class="sw" data-th="'+x[0]+'" aria-pressed="'+(x[0]===t)+'"><i>'+[3,5,8,9].map(i=>'<b style="background:'+x[i]+'"></b>').join('')+'</i>'+x[1]+'</button>').join('');
