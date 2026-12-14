@@ -372,18 +372,20 @@ const judge=(g,v)=>{const k=key(g);if(!k)return 'empty';
 /* state */
 let S={script:'rom',days:{}};
 const okS=x=>x&&typeof x==='object'&&x.days&&typeof x.days==='object'&&Object.values(x.days).every(v=>v&&Array.isArray(v.log)&&typeof v.stage==='number'&&v.stage>=0&&v.stage<=3);
-const load=d=>{let got=false;try{const j=JSON.parse(localStorage.getItem('innocent:v3')||'null');if(okS(j)){S=j;got=true}}catch(e){}if(!got){const c=fromCookie();if(okS(c))S=c}if(okS(d))S=d;try{localStorage.removeItem('innocent:v1');localStorage.removeItem('innocent:v2')}catch(e){}};
+const load=d=>{let got=false;try{const j=JSON.parse(localStorage.getItem('innocent:v3')||'null');if(okS(j)){S=j;got=true}}catch(e){}if(!got){const c=fromCookie();if(okS(c))S=c}if(okS(d))S=d;fixIds();try{localStorage.removeItem('innocent:v1');localStorage.removeItem('innocent:v2')}catch(e){}};
 const CK='innocent';
+/* each saved day remembers which riddle it was; if that day's riddle changes, the saved result is dropped so the new riddle can be played */
+function fixIds(){for(const n in S.days){const x=S.days[n],id=verseFor(+n).id;if(x.id===id)continue;if(!x.id&&+n<=2){x.id=id;continue}delete S.days[n]}}
 const toCookie=()=>{const ks=Object.keys(S.days).map(Number).sort((a,b)=>b-a).slice(0,120),d={};
-  for(const n of ks){const x=S.days[n];d[n]=[x.stage,x.done?1:0,x.score]}
+  for(const n of ks){const x=S.days[n];d[n]=[x.stage,x.done?1:0,x.score,x.id||'']}
   const t=S.days[todayNo];return JSON.stringify({d,t:t?{n:todayNo,l:t.log}:null})};
 const fromCookie=()=>{try{const m=document.cookie.match(/(?:^|;\s*)innocent=([^;]*)/);if(!m)return null;const j=JSON.parse(decodeURIComponent(m[1])),days={};
-  for(const n in j.d){const a=j.d[n];days[n]={stage:a[0],done:!!a[1],score:a[2],log:[]}}
+  for(const n in j.d){const a=j.d[n];days[n]={stage:a[0],done:!!a[1],score:a[2],log:[]};if(a[3])days[n].id=a[3]}
   if(j.t&&days[j.t.n])days[j.t.n].log=j.t.l||[];return {script:'rom',days}}catch(e){return null}};
 const save=()=>{try{localStorage.setItem('innocent:v3',JSON.stringify(S))}catch(e){}
   try{document.cookie=CK+'='+encodeURIComponent(toCookie())+';max-age=63072000;path=/;SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}};
 let cur=todayNo;
-const st=n=>S.days[n]||(S.days[n]={stage:0,log:[],done:false,score:0});
+const st=n=>S.days[n]||(S.days[n]={stage:0,log:[],done:false,score:0,id:verseFor(n).id});
 
 function streakHTML(n){return '<b class="sn">'+n+'</b> '+(n===1?'day':'days')+' innocent'}
 const L4=v=>'What were you thinking? '+(v.obv||'');
