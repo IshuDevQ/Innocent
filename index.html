@@ -554,15 +554,15 @@ LOGOS.inkwatch=LOGOS.inkresp.replace('class="iaf still wk-loop"','class="iaf sti
 
 /* round sunglasses previews: dark lenses slid down to rest on her nose, her eyes peek over the rims, so tracking, winks and eye rolls still show */
 (function(){
-function sg(o){const id='sg'+o.id,f=o.frame,w=o.w,dy=o.dy||0,k=o.k||1,tilt=o.tilt||-4;
- const L={cx:81,cy:284+dy,rx:23*k,ry:27*k},R={cx:184,cy:280+dy,rx:37*k,ry:33*k};
+function sg(o){const id='sg'+o.id,f=o.frame,w=o.w,dy=o.dy||0,k=o.k||1,tilt=o.tilt||-3;
+ const L={cx:77,cy:285+dy,rx:21*k,ry:30*k},R={cx:119+41*k,cy:279+dy,rx:41*k,ry:33*k};
  const bx0=L.cx+L.rx-1,bx1=R.cx-R.rx+1,by=Math.min(L.cy-L.ry*.45,R.cy-R.ry*.45);
  const E=(c,x)=>'<ellipse cx="'+c.cx+'" cy="'+c.cy+'" rx="'+c.rx+'" ry="'+c.ry+'"'+x+'/>';
  const glare=c=>'<path d="M'+(c.cx-c.rx*.62)+' '+(c.cy-c.ry*.12)+' A'+c.rx*.7+' '+c.ry*.7+' 0 0 1 '+(c.cx-c.rx*.05)+' '+(c.cy-c.ry*.68)+'" stroke="#fff" stroke-width="'+(c.rx*.11)+'" stroke-linecap="round" fill="none" opacity=".85"/>'
   +'<circle cx="'+(c.cx+c.rx*.42)+'" cy="'+(c.cy+c.ry*.45)+'" r="'+(c.rx*.07)+'" fill="#fff" opacity=".55"/>';
  const rim=c=>E(c,' fill="none" stroke="'+f+'" stroke-width="'+w+'"')+(o.hi?E({cx:c.cx,cy:c.cy,rx:c.rx-w*.15,ry:c.ry-w*.15},' fill="none" stroke="'+o.hi+'" stroke-width="'+(w*.28)+'" stroke-dasharray="'+(c.rx*1.6)+' '+(c.rx*4.8)+'" stroke-dashoffset="'+(c.rx*3.2)+'" opacity=".8"'):'');
  return '<svg class="sg" viewBox="0 0 440 502" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+o.lens[0]+'"/><stop offset="1" stop-color="'+o.lens[1]+'"/></linearGradient></defs>'
-  +'<g transform="rotate('+tilt+' 130 '+(285+dy)+')">'
+  +'<g transform="rotate('+tilt+' 108 '+(276+dy)+')">'
   /* temples, drawn first so the rims sit on top */
   +'<path d="M'+(R.cx+R.rx-2)+' '+(R.cy-R.ry*.35)+' Q'+(R.cx+R.rx+22)+' '+(R.cy-R.ry*.55)+' '+(R.cx+R.rx+44)+' '+(R.cy-R.ry*.95)+'" fill="none" stroke="'+f+'" stroke-width="'+(w*.75)+'" stroke-linecap="round"/>'
   +'<path d="M'+(L.cx-L.rx+2)+' '+(L.cy-L.ry*.4)+' L'+(L.cx-L.rx-9)+' '+(L.cy-L.ry*.62)+'" fill="none" stroke="'+f+'" stroke-width="'+(w*.75)+'" stroke-linecap="round"/>'
