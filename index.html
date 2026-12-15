@@ -552,26 +552,34 @@ Object.assign(LOGOS,{"inkparteyes": "<div class=\"iaf still wk-loop\"><div class
 Object.assign(LOGOS,{"inkresp": "<div class=\"iaf still wk-loop\"><div class=\"hd\"><img src=\"inkfollow-a.png\" alt=\"\"><img class=\"lk\" src=\"inkfollow-l.png\" alt=\"\" style=\"transform-origin:12.664% 64.031%\"><img class=\"lk\" src=\"inkfollow-r.png\" alt=\"\" style=\"transform-origin:56.332% 65.306%\"><div class=\"eb\" style=\"clip-path:polygon(15.284% 48.98%,16.739% 47.449%,18.777% 46.684%,20.815% 46.684%,22.562% 47.449%,23.726% 48.98%,24.163% 50.765%,23.435% 52.296%,21.689% 53.316%,19.36% 53.699%,17.176% 53.189%,15.721% 51.658%)\"><img src=\"inkfollow-il.png\" alt=\"\" data-m=\"0.9\" style=\"left:16.448%;top:46.556%;width:8.443%\"></div><div class=\"eb\" style=\"clip-path:polygon(35.662% 49.49%,37.118% 47.449%,39.156% 46.173%,41.776% 45.536%,44.687% 45.408%,47.307% 45.918%,49.054% 47.066%,49.927% 48.724%,49.345% 50.255%,47.598% 51.276%,44.687% 51.658%,41.048% 51.658%,38.137% 51.148%,36.39% 50.383%)\"><img src=\"inkfollow-ir.png\" alt=\"\" data-m=\"1.3\" style=\"left:38.574%;top:44.133%;width:10.189%\"></div><img class=\"ey wc\" src=\"inkfollow-e.png\" alt=\"\" style=\"left:31.587%;top:40.434%;width:27.656%\"></div></div>"});
 LOGOS.inkwatch=LOGOS.inkresp.replace('class="iaf still wk-loop"','class="iaf still wk-loop" data-g="2.2"');LOGOS.inkroll=LOGOS.inkresp.replace('class="iaf still wk-loop"','class="iaf still wk-loop" data-g="2.2" data-roll="1"');LOGOS.inkrolltwice=LOGOS.inkresp.replace('class="iaf still wk-loop"','class="iaf still wk-loop" data-g="2.2" data-roll="2"');LOGOS.inkstare=LOGOS.inkresp.replace('class="iaf still wk-loop"','class="iaf still wk-loop" data-g="3.2"');
 
-/* round sunglasses previews: dark lenses slid down her nose, her eyes peek over the rims, so tracking, winks and eye rolls still show */
+/* round sunglasses previews: dark lenses slid down to rest on her nose, her eyes peek over the rims, so tracking, winks and eye rolls still show */
 (function(){
-function sg(o){const f=o.frame,w=o.w,k=o.k||1,dy=o.dy||0,tilt=o.tilt||0;
- const L={cx:90,cy:251+dy*.85,rx:31*k,ry:31*k},R={cx:190,cy:243+dy,rx:42*k,ry:40*k};
- const lens=(c,x)=>'<ellipse cx="'+c.cx+'" cy="'+c.cy+'" rx="'+c.rx+'" ry="'+c.ry+'"'+x+'/>';
- const gl=(c,sw)=>'<path d="M'+(c.cx-c.rx*.55)+' '+(c.cy-c.ry*.3)+' q'+c.rx*.22+' '+(-c.ry*.42)+' '+c.rx*.62+' '+(-c.ry*.48)+'" stroke="#fff" stroke-width="'+sw+'" stroke-linecap="round" fill="none" opacity=".8"/>';
- const st=' fill="none" stroke="'+f+'" stroke-width="'+w+'"',sa=' fill="none" stroke="'+f+'" stroke-width="'+(w*.8)+'" stroke-linecap="round"';
- return '<svg class="sg" viewBox="0 0 440 502" aria-hidden="true"><g transform="rotate('+tilt+' 140 '+(250+dy)+')">'
-  +lens(L,' fill="'+o.lens+'"')+lens(R,' fill="'+o.lens+'"')+gl(R,5)+gl(L,4)
-  +lens(L,st)+lens(R,st)
-  +'<path d="M'+(L.cx+L.rx-2)+' '+(L.cy-8)+' Q'+((L.cx+L.rx+R.cx-R.rx)/2)+' '+(Math.min(L.cy,R.cy)-22)+' '+(R.cx-R.rx+2)+' '+(R.cy-10)+'"'+sa+'/>'
-  +'<path d="M'+(R.cx+R.rx-1)+' '+(R.cy-12)+' L'+(R.cx+R.rx+42)+' '+(R.cy-30)+'"'+sa+'/>'
-  +'<path d="M'+(L.cx-L.rx+1)+' '+(L.cy-12)+' L'+(L.cx-L.rx-14)+' '+(L.cy-22)+'"'+sa+'/>'
+function sg(o){const id='sg'+o.id,f=o.frame,w=o.w,dy=o.dy||0,k=o.k||1,tilt=o.tilt||-4;
+ const L={cx:81,cy:284+dy,rx:23*k,ry:27*k},R={cx:184,cy:280+dy,rx:37*k,ry:33*k};
+ const bx0=L.cx+L.rx-1,bx1=R.cx-R.rx+1,by=Math.min(L.cy-L.ry*.45,R.cy-R.ry*.45);
+ const E=(c,x)=>'<ellipse cx="'+c.cx+'" cy="'+c.cy+'" rx="'+c.rx+'" ry="'+c.ry+'"'+x+'/>';
+ const glare=c=>'<path d="M'+(c.cx-c.rx*.62)+' '+(c.cy-c.ry*.12)+' A'+c.rx*.7+' '+c.ry*.7+' 0 0 1 '+(c.cx-c.rx*.05)+' '+(c.cy-c.ry*.68)+'" stroke="#fff" stroke-width="'+(c.rx*.11)+'" stroke-linecap="round" fill="none" opacity=".85"/>'
+  +'<circle cx="'+(c.cx+c.rx*.42)+'" cy="'+(c.cy+c.ry*.45)+'" r="'+(c.rx*.07)+'" fill="#fff" opacity=".55"/>';
+ const rim=c=>E(c,' fill="none" stroke="'+f+'" stroke-width="'+w+'"')+(o.hi?E({cx:c.cx,cy:c.cy,rx:c.rx-w*.15,ry:c.ry-w*.15},' fill="none" stroke="'+o.hi+'" stroke-width="'+(w*.28)+'" stroke-dasharray="'+(c.rx*1.6)+' '+(c.rx*4.8)+'" stroke-dashoffset="'+(c.rx*3.2)+'" opacity=".8"'):'');
+ return '<svg class="sg" viewBox="0 0 440 502" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+o.lens[0]+'"/><stop offset="1" stop-color="'+o.lens[1]+'"/></linearGradient></defs>'
+  +'<g transform="rotate('+tilt+' 130 '+(285+dy)+')">'
+  /* temples, drawn first so the rims sit on top */
+  +'<path d="M'+(R.cx+R.rx-2)+' '+(R.cy-R.ry*.35)+' Q'+(R.cx+R.rx+22)+' '+(R.cy-R.ry*.55)+' '+(R.cx+R.rx+44)+' '+(R.cy-R.ry*.95)+'" fill="none" stroke="'+f+'" stroke-width="'+(w*.75)+'" stroke-linecap="round"/>'
+  +'<path d="M'+(L.cx-L.rx+2)+' '+(L.cy-L.ry*.4)+' L'+(L.cx-L.rx-9)+' '+(L.cy-L.ry*.62)+'" fill="none" stroke="'+f+'" stroke-width="'+(w*.75)+'" stroke-linecap="round"/>'
+  /* lenses */
+  +E(L,' fill="url(#'+id+')"')+E(R,' fill="url(#'+id+')"')+glare(R)+glare(L)
+  /* rims, bridge resting on the nose, nose pads, hinges */
+  +rim(L)+rim(R)
+  +'<path d="M'+bx0+' '+(L.cy-L.ry*.42)+' C'+(bx0+8)+' '+(by-12)+' '+(bx1-12)+' '+(by-12)+' '+bx1+' '+(R.cy-R.ry*.45)+'" fill="none" stroke="'+f+'" stroke-width="'+(w*.85)+'" stroke-linecap="round"/>'
+  +(o.pads?'<path d="M'+(bx0+5)+' '+(L.cy-L.ry*.2)+' q4 6 2 12 M'+(bx1-4)+' '+(R.cy-R.ry*.2)+' q-4 6 -2 12" stroke="'+f+'" stroke-width="2" fill="none" opacity=".7"/>':'')
+  +'<circle cx="'+(R.cx+R.rx-1)+'" cy="'+(R.cy-R.ry*.35)+'" r="'+(w*.55)+'" fill="'+(o.hinge||f)+'"/>'
   +'</g></svg>'}
 const base=LOGOS.inkrolltwice,ins=h=>base.slice(0,base.lastIndexOf('</div></div>'))+h+'</div></div>';
-LOGOS.sunround=ins(sg({frame:'#111',w:7,lens:'#141414',dy:42,tilt:-3,k:.86}));
-LOGOS.sunrose=ins(sg({frame:'#c8102e',w:7,lens:'#1d0a0e',dy:42,tilt:-3,k:.86}));
-LOGOS.sunwire=ins(sg({frame:'#111',w:3,lens:'#1a1a1a',dy:40,tilt:-3,k:.8}));
-LOGOS.sunbig=ins(sg({frame:'#111',w:8,lens:'#2b1608',dy:46,tilt:-3,k:1}));
-LOGOS.sunlow=ins(sg({frame:'#111',w:7,lens:'#141414',dy:50,tilt:-6,k:.86}));
+LOGOS.sunround=ins(sg({id:1,frame:'#0d0d0d',w:7,hi:'#777',lens:['#050505','#2a2a2a'],pads:1}));
+LOGOS.sunrose=ins(sg({id:2,frame:'#c8102e',w:7,hi:'#ff8099',lens:['#12040a','#3a0d18'],pads:1}));
+LOGOS.sunwire=ins(sg({id:3,frame:'#b8860b',w:3,lens:['#080808','#2e2e2e'],pads:1,hinge:'#b8860b',k:.95}));
+LOGOS.sunbig=ins(sg({id:4,frame:'#3b2412',w:8,hi:'#a8743c',lens:['#160b04','#4a2c12'],pads:1,k:1.1,dy:3}));
+LOGOS.sunlow=ins(sg({id:5,frame:'#0d0d0d',w:7,hi:'#777',lens:['#050505','#2a2a2a'],pads:1,dy:9,tilt:-7}));
 })();
 const LGQ=/[?&]logo=([a-z]+)/.exec(location.search);
 const EYQ=/[?&]eyes=([a-z]+)/.exec(location.search);
