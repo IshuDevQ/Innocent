@@ -564,7 +564,7 @@ function sg(o){const id='sg'+o.id,f=o.frame,w=o.w,dy=o.dy||0,k=o.k||1,tilt=o.til
  return '<svg class="sg" viewBox="0 0 440 502" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+o.lens[0]+'"/><stop offset="1" stop-color="'+o.lens[1]+'"/></linearGradient></defs>'
   +'<g transform="rotate('+tilt+' 108 '+(276+dy)+')">'
   /* temples, drawn first so the rims sit on top */
-  +'<path d="M'+(R.cx+R.rx-2)+' '+(R.cy-R.ry*.35)+' Q'+(R.cx+R.rx+22)+' '+(R.cy-R.ry*.55)+' '+(R.cx+R.rx+44)+' '+(R.cy-R.ry*.95)+'" fill="none" stroke="'+f+'" stroke-width="'+(w*.75)+'" stroke-linecap="round"/>'
+  +'<path d="M'+(R.cx+R.rx-2)+' '+(R.cy-R.ry*.35)+' Q'+(R.cx+R.rx+30)+' '+(R.cy-R.ry*.5)+' '+(R.cx+R.rx+82)+' '+(R.cy-R.ry*1.05)+'" fill="none" stroke="'+f+'" stroke-width="'+(w*.75)+'" stroke-linecap="round"/>'
   +'<path d="M'+(L.cx-L.rx+2)+' '+(L.cy-L.ry*.4)+' L'+(L.cx-L.rx-9)+' '+(L.cy-L.ry*.62)+'" fill="none" stroke="'+f+'" stroke-width="'+(w*.75)+'" stroke-linecap="round"/>'
   /* lenses */
   +E(L,' fill="url(#'+id+')"')+E(R,' fill="url(#'+id+')"')+glare(R)+glare(L)
