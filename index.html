@@ -408,7 +408,7 @@ let cur=todayNo;
 const st=n=>S.days[n]||(S.days[n]={stage:0,log:[],done:false,score:0,id:verseFor(n).id});
 
 function streakHTML(n){return '<b class="sn">'+n+'</b> '+(n===1?'day':'days')+' innocent'}
-const L4=v=>'What were you thinking? '+(v.obv||'');
+const L4=v=>(v.obv||'');
 const LET=v=>'Starts with '+v.hint.en[0].toUpperCase();
 const PAT=v=>{const w=v.hint.en;return w[0].toUpperCase()+'\u00a0'+Array(w.length-1).fill('_').join('\u00a0')};
 function render(){
