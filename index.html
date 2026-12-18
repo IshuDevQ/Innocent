@@ -142,7 +142,7 @@ input:focus{outline:none;border-color:#d62828}
 .ret .rh{font:400 clamp(28px,6.5vw,38px)/1.1 var(--tf);color:#d62828}
 .ret .rv{font-size:22px;font-weight:600;margin-top:12px}
 .ret .rl{color:var(--mute);font-size:15px}
-.ret .rb{font-size:30px;letter-spacing:6px;margin:12px 0 4px}
+.ret .st6{color:#d62828;letter-spacing:3px;white-space:nowrap}.rb .st6{letter-spacing:8px}.pop .pv span.st6{display:block;color:#d62828;font-size:24px;letter-spacing:6px;text-transform:none;margin-top:4px}.rb{font-size:30px;letter-spacing:6px;margin:12px 0 4px}
 .ret .rs{font-size:18px;margin-top:10px}
 .ret .cta{justify-content:center}
 .pop{margin:0;text-align:center}
@@ -466,12 +466,13 @@ function render(){
 }
 function grid(s){const g=s.log.filter(x=>x.r!=='near');const used=g.map(x=>x.r==='right'?'💋':'👀');while(used.length<4)used.push('⬜');if(!s.score)used.push('❌');return used.join('')}
 let returning=false;
+const SH6E=/[?&]share=6e\b/.test(location.search);const starsOf=s=>'\u2605'.repeat(4-s.score/25)+'\u2606'.repeat(s.score/25);
 function verdictOf(s){const used=s.score?(100-s.score)/25+1:4;const V=['Innocent','Mostly innocent','Questionable','Filthy'];
   return s.score?{t:V[used-1],l:'line '+used}:{t:'Guilty',l:'didn\u2019t get it'}}
-function retHTML(s){const v=verdictOf(s),boxes='\ud83d\udfe5'.repeat(s.score/25)+'\u2b1c'.repeat(4-s.score/25);
+function retHTML(s){const v=verdictOf(s),boxes='\ud83d\udfe5'.repeat(s.score/25)+'\u2b1c'.repeat(4-s.score/25)+'';const bx=SH6E?'<span class="st6">'+starsOf(s)+'</span>':boxes;
   return '<div class="rh">'+(s.score?'Great job today!':'Better luck tomorrow!')+'</div>'
    +'<div class="rv">'+v.t+'</div><div class="rl">'+(s.score?'Solved on '+v.l:'You didn\u2019t get it today')+' \u00b7 '+s.score+'/100</div>'
-   +'<div class="rb" aria-hidden="true">'+boxes+'</div>'
+   +'<div class="rb" aria-hidden="true">'+bx+'</div>'
    +'<div class="savestreak">'+streakHTML(streakN())+'</div>'
    +'<div class="rs">See you tomorrow \ud83d\ude09</div><div class="next" id="next"></div>'
    +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSee">See today\u2019s riddle</button></div>'
@@ -480,11 +481,12 @@ function shareText(s){const used=s.score?(100-s.score)/25+1:4;
   const V=['Innocent','Mostly innocent','Questionable','Filthy'];
   const verdict=s.score?V[used-1]+' (line '+used+')':'Guilty (didn’t get it)';
   const boxes='🟥'.repeat(s.score/25)+'⬜'.repeat(4-s.score/25);
+  if(SH6E)return 'INNOCENT! #'+cur+'\n'+(s.score?V[used-1]:'Guilty')+' '+starsOf(s)+'\n'+s.score+'/100\nI\u2019m '+streakN()+' '+(streakN()===1?'day':'days')+' innocent\nhttps://ishudevq.github.io/Innocent/';
   return 'INNOCENT! #'+cur+'\nVerdict: '+verdict+'\n'+boxes+' '+s.score+'/100\nI\u2019m '+streakN()+' '+(streakN()===1?'day':'days')+' innocent\nhttps://ishudevq.github.io/Innocent/'}
 function endHTML(v,s){
   const win=s.score>0;
   return '<div class="lab">'+(win?'You got it! The answer is':'The answer was')+'</div><h2>'+esc(v.ans.en)+'</h2>'
-   +'<div class="pv"><span>Verdict</span>'+verdictOf(s).t+'</div><div class="sc">'+s.score+' / 100</div>'
+   +'<div class="pv"><span>Verdict</span>'+verdictOf(s).t+(SH6E?' <span class="st6">'+starsOf(s)+'</span>':'')+'</div><div class="sc">'+s.score+' / 100</div>'
    +'<div class="cta"><button class="pri" id="bShare"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button><button id="bSt">Stats</button></div><div class="copied" id="copied" aria-live="polite"></div>'
    +'<textarea id="shareBox" rows="3" readonly hidden></textarea>'
    +'<div class="savestreak">'+streakHTML(streakN())+'</div>';
