@@ -517,7 +517,7 @@ function stats(){
   const me=st(cur).done?st(cur).score:-1;
   $('statsBody').innerHTML='<div class="savestreak stk">You are '+streakHTML(streak)+'</div><div class="stats"><div><b>'+played+'</b><span>Played</span></div><div><b>'+(played?Math.round(wins/played*100):0)+'%</b><span>Solved</span></div><div><b>'+best+'</b><span>Best streak</span></div><div><b>'+(played?(total/played).toFixed(0):'0')+'</b><span>Avg score</span></div></div>'
    +'<div class="dist">'+[100,75,50,25,0].map((p,i)=>'<div class="dr"><span>'+(p?p:'miss')+'</span><div><div class="db'+(p===me?' me':'')+'" style="width:'+Math.max(8,dist[i]/mx*100)+'%">'+dist[i]+'</div></div></div>').join('')+'</div>';
-  const SV=(/[?&]sui=([a-z0-9]+)/.exec(location.search)||[])[1];$('dStats').className='';
+  const SV=(/[?&]sui=([a-z0-9]+)/.exec(location.search)||[])[1]||'s2';$('dStats').className='';
   if(SV&&statsUI[SV]){$('dStats').className='sv';$('statsBody').innerHTML='<div class="sv'+SV.replace(/\D/g,'')+'">'+statsUI[SV]({played,wins,total,streak,best,dist,me,done,avg:played?Math.round(total/played):0,pct:played?Math.round(wins/played*100):0})+'</div>'}
   $('dStats').showModal();
 }
