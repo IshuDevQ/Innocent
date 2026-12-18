@@ -466,7 +466,7 @@ function render(){
 }
 function grid(s){const g=s.log.filter(x=>x.r!=='near');const used=g.map(x=>x.r==='right'?'💋':'👀');while(used.length<4)used.push('⬜');if(!s.score)used.push('❌');return used.join('')}
 let returning=false;
-const SH6E=/[?&]share=6e\b/.test(location.search);const starsOf=s=>'\u2605'.repeat(4-s.score/25)+'\u2606'.repeat(s.score/25);
+const SH6E=/[?&]share=6e\b/.test(location.search);const starsOf=s=>'*'.repeat(4-s.score/25)+'\u2606'.repeat(s.score/25);
 function verdictOf(s){const used=s.score?(100-s.score)/25+1:4;const V=['Innocent','Mostly innocent','Questionable','Filthy'];
   return s.score?{t:V[used-1],l:'line '+used}:{t:'Guilty',l:'didn\u2019t get it'}}
 function retHTML(s){const v=verdictOf(s),boxes='\ud83d\udfe5'.repeat(s.score/25)+'\u2b1c'.repeat(4-s.score/25)+'';const bx=SH6E?'<span class="st6">'+starsOf(s)+'</span>':boxes;
