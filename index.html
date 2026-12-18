@@ -433,7 +433,7 @@ const lev=(a,b)=>{const m=a.length,n=b.length;let r=Array.from({length:n+1},(_,i
 const tol=n=>n>=7?2:n>=4?1:0;
 const hits=(k,list,fuzzy)=>list.some(a=>{const ka=key(a);if(!ka)return false;if(k===ka)return true;
   if(latin(k)&&latin(ka)){const s=k.replace(/(es|s)$/,'');if(s===ka||k+'s'===ka)return true;if(fuzzy&&lev(k,ka)<=tol(ka.length))return true}return false});
-const QUIPS=/[?&]quips\b/.test(location.search),QSPEC=/[?&]quips=star\b/.test(location.search);
+const QUIPS=!/[?&]quips=off\b/.test(location.search),QSPEC=/[?&]quips=star\b/.test(location.search);
 const QW=[['penis','dick','cock','willy','boner','erection','dong','shaft','manhood','member'],['blowjob','blow job','bj','oral','going down','go down','deepthroat','head'],['orgasm','climax','cum','cumming','coming','the big o','big o'],['stripper','escort','hooker','prostitute','pornstar','porn star','camgirl','cam girl','call girl','sugar baby'],['vibrator','dildo','sex toy','toy','fleshlight'],['sex','hookup','hook up','one night stand','booty call','quickie','threesome','sexting','nudes'],['condom','condoms','lube','rubber'],['boobs','breasts','tits','nipples','boob','titties']];
 const QG=['Down, boy. The answer is innocent.','Straight there, huh? Wrong.','Calm down. It\u2019s a riddle, not a climax.','Keep your dollar bills. Wrong.','Batteries not included. Wrong answer.','We all know what you were thinking. Wrong.','Safe guess. Wrong, but safe.','Eyes up here. Wrong.'];
 const QUIPG=QW.map((l,i)=>[l,QG[i]]);
