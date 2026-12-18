@@ -332,6 +332,15 @@ const V=[
  ans:{rom:'taara',dev:'तारा',en:'Star'},obv:'Lie back on the grass, and you\u2019ll see plenty of them.',hint:{hi:'taara',en:'star'},
  ok:['tara','taara','taaraa','tare','taare','sitara','sitaara','star','stars','shooting star','a star','तारा','तारे','सितारा'],
  near:['moon','chand','chaand','night','raat','sky','aasman','firefly','jugnu','dream','sapna','sleep','neend','darkness','andhera','owl'],
+ quip:[
+  [['penis','dick','cock','willy','boner','erection','dong','shaft','manhood','member'],'Goes down fast and everyone gets their wish? Ouch. No.'],
+  [['blowjob','blow job','bj','oral','going down','go down','deepthroat','head'],'Going down fast is a very different wish. Look up.'],
+  [['orgasm','climax','cum','cumming','coming','the big o','big o'],'Everyone gets their wish\u2026 we see where you went. No.'],
+  [['stripper','escort','hooker','prostitute','pornstar','porn star','camgirl','cam girl','call girl','sugar baby'],'Works nights and always hot, sure. But she doesn\u2019t grant wishes.'],
+  [['vibrator','dildo','sex toy','toy','fleshlight'],'It only comes out after dark? Keep it in the drawer. No.'],
+  [['sex','hookup','hook up','one night stand','booty call','quickie','threesome','sexting','nudes'],'Comes out after dark and gets hot. That\u2019s your Friday, not the answer.'],
+  [['condom','condoms','lube','rubber'],'Safe guess. Wrong, but safe.'],
+  [['boobs','breasts','tits','nipples','boob','titties'],'Plenty of them when you lie back? Eyes up, please.']],
  note:'Stars arrive at night and slip away at dawn, just like a secret lover. The verse even tells you it is a wonder, not a man.'},
 {id:'diya',spice:'Sweet',
  rom:['','',''],dev:['','',''],
@@ -424,6 +433,8 @@ const lev=(a,b)=>{const m=a.length,n=b.length;let r=Array.from({length:n+1},(_,i
 const tol=n=>n>=7?2:n>=4?1:0;
 const hits=(k,list,fuzzy)=>list.some(a=>{const ka=key(a);if(!ka)return false;if(k===ka)return true;
   if(latin(k)&&latin(ka)){const s=k.replace(/(es|s)$/,'');if(s===ka||k+'s'===ka)return true;if(fuzzy&&lev(k,ka)<=tol(ka.length))return true}return false});
+const QUIPS=/[?&]quips\b/.test(location.search);
+const quipFor=(g,v)=>{if(!QUIPS||!v.quip)return '';const k=key(g),w=norm(g).split(' ');for(const [l,m] of v.quip){if(hits(k,l,true)||w.some(x=>hits(x,l,false)))return m}return ''};
 const judge=(g,v)=>{const k=key(g);if(!k)return 'empty';
   if(hits(k,v.ok,false))return 'right';if(hits(k,v.near,false))return 'near';
   if(hits(k,v.ok,true))return 'right';if(hits(k,v.near,true))return 'near';return 'wrong'};
@@ -501,7 +512,7 @@ function guess(g){
   const m=$('msg');
   if(r==='right'){s.log.push({g,r});finish(s,PTS[s.stage]);m.textContent='';return}
   if(r==='near'){s.log.push({g,r});m.textContent=NEAR[s.log.length%NEAR.length];save();render();return}
-  s.log.push({g,r});advance(s,s.stage===2?'What were you thinking?':WRONG[s.stage%WRONG.length]);setTimeout(eyeRoll,250);
+  s.log.push({g,r});advance(s,quipFor(g,v)||(s.stage===2?'What were you thinking?':WRONG[s.stage%WRONG.length]));setTimeout(eyeRoll,250);
   const a=$('arch');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');
 }
 function advance(s,txt){
