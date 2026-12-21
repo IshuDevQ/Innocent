@@ -190,6 +190,10 @@ dialog ul{padding-left:20px}
 .ew .pup{animation:none}
 .opts.ey{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .dist{display:grid;gap:6px;margin-top:12px}
+#flash{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0}#flash svg{width:100%;height:100%;display:block}
+#flash.go{animation:flA 1s ease-out forwards}@keyframes flA{0%{opacity:0}20%{opacity:1}70%{opacity:1}100%{opacity:0}}
+#flash.stamp.go text{animation:flS 1s cubic-bezier(.2,1.6,.4,1) forwards;transform-origin:50% 50%;transform-box:view-box}@keyframes flS{0%{transform:scale(1.6) rotate(-8deg)}25%{transform:scale(1) rotate(-8deg)}100%{transform:scale(1) rotate(-8deg)}}
+
 #dStats.sv h3{display:none}
 .sv1 .hero2{text-align:center;margin:4px 0 14px}.sv1 .hero2 b{display:block;font:700 64px/1 Mukta,sans-serif;color:#9b111e}.sv1 .hero2 span{font-size:16px;letter-spacing:.5px}
 .tb4{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tb4>div{border:1.5px solid #111;border-left:5px solid #d62828;border-radius:4px;padding:8px 10px}.tb4 b{display:block;font:600 26px/1.1 Mukta,sans-serif}.tb4 span{font-size:13px;color:var(--mute)}
@@ -452,6 +456,16 @@ const QW=[['penis','dick','cock','willy','boner','erection','dong','shaft','manh
 const QG=['Down, boy. The answer is innocent.','Straight there, huh? Wrong.','Calm down. It\u2019s a riddle, not a climax.','Keep your dollar bills. Wrong.','Batteries not included. Wrong answer.','We all know what you were thinking. Wrong.','Safe guess. Wrong, but safe.','Eyes up here. Wrong.'];
 const QUIPG=QW.map((l,i)=>[l,QG[i]]);
 const quipFor=(g,v)=>{if(!QUIPS)return '';const k=key(g),w=norm(g).split(' ');for(const [l,m] of [...(QSPEC&&v.quip||[]),...QUIPG]){if(hits(k,l,true)||w.some(x=>hits(x,l,false)))return m}return ''};
+const FLQ=(/[?&]flash=([a-z]+)/.exec(location.search)||[])[1];
+const FLW=['SHAME!','HAWW!','CHHI!','TSK TSK','BEHAVE!'];let flI=0;
+const isDirty=g=>{const k=key(g),w=norm(g).split(' ');return /f+u+c+k|(^| )f(c|u)k|phuck|fuq/.test(norm(g))||QW.some(l=>hits(k,l,true)||w.some(x=>hits(x,l,false)))};
+function flash(){if(!FLQ)return;let f=$('flash');if(!f){f=document.createElement('div');f.id='flash';f.style.cssText='position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;background:none!important';document.body.append(f)}
+  const w=FLW[flI++%FLW.length],fs='min('+(150/Math.max(4,w.length))+'vw,34vh)',st=FLQ;
+  const tx='<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" style="font:900 '+fs+' Mukta,system-ui,sans-serif;letter-spacing:.02em" ';
+  f.className=st==='stamp'?'stamp':'';
+  f.innerHTML=st==='outline'?'<svg><rect width="100%" height="100%" fill="#d62828" fill-opacity=".88"/>'+tx+'fill="none" stroke="#fff" stroke-width="3">'+w+'</text></svg>'
+   :'<svg><defs><mask id="flm"><rect width="100%" height="100%" fill="#fff"/>'+tx+'fill="#000"'+'>'+w+'</text></mask></defs><rect width="100%" height="100%" fill="#d62828" fill-opacity="'+(st==='tint'?'.7':'1')+'" mask="url(#flm)"/></svg>';
+  f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 const judge=(g,v)=>{const k=key(g);if(!k)return 'empty';
   if(hits(k,v.ok,false))return 'right';if(hits(k,v.near,false))return 'near';
   if(hits(k,v.ok,true))return 'right';if(hits(k,v.near,true))return 'near';return 'wrong'};
@@ -529,6 +543,7 @@ function guess(g){
   const m=$('msg');
   if(r==='right'){s.log.push({g,r});finish(s,PTS[s.stage]);m.textContent='';return}
   if(r==='near'){s.log.push({g,r});m.textContent=NEAR[s.log.length%NEAR.length];save();render();return}
+  if(isDirty(g))flash();
   s.log.push({g,r});advance(s,quipFor(g,v)||(s.stage===2?'What were you thinking?':WRONG[s.stage%WRONG.length]));setTimeout(eyeRoll,250);
   const a=$('arch');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');
 }
