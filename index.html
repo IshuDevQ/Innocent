@@ -458,10 +458,10 @@ const QG=['Down, boy. The answer is innocent.','Straight there, huh? Wrong.','Ca
 const QUIPG=QW.map((l,i)=>[l,QG[i]]);
 const quipFor=(g,v)=>{if(!QUIPS)return '';const k=key(g),w=norm(g).split(' ');for(const [l,m] of [...(QSPEC&&v.quip||[]),...QUIPG]){if(hits(k,l,true)||w.some(x=>hits(x,l,false)))return m}return ''};
 const FLQ0=(/[?&]flash=([a-z]+)/.exec(location.search)||[])[1],FLQ=FLQ0==='off'?'':FLQ0||'tint';
-const FLW=['SHAME!','HAWW!','CHHI!','TSK TSK','BEHAVE!'];let flI=0;
+const FLW=['SHAME!','HAWW!','NOOOOO!','TSK TSK','BEHAVE!'];let flI=0;
 const isDirty=g=>{const k=key(g),w=norm(g).split(' ');return /f+u+c+k|(^| )f(c|u)k|phuck|fuq/.test(norm(g))||QW.some(l=>hits(k,l,true)||w.some(x=>hits(x,l,false)))};
 function flash(){if(!FLQ)return;let f=$('flash');if(!f){f=document.createElement('div');f.id='flash';f.style.cssText='position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;transform:none!important;border:0!important;background:none!important';document.body.append(f)}
-  const w=FLW[flI++%FLW.length],fs='min('+(150/Math.max(4,w.length))+'vw,34vh)',st=FLQ;
+  const w=FLW[flI++%FLW.length],fs='min('+(138/Math.max(4,w.length))+'vw,34vh)',st=FLQ;
   const tx='<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" style="font:900 '+fs+' Mukta,system-ui,sans-serif;letter-spacing:.02em" ';
   f.className=st==='stamp'?'stamp':'';
   f.innerHTML=st==='outline'?'<svg><rect width="100%" height="100%" fill="#d62828" fill-opacity=".88"/>'+tx+'fill="none" stroke="#fff" stroke-width="3">'+w+'</text></svg>'
